@@ -734,7 +734,7 @@ public class WorldArea extends Area {
         };
         for (float[] p : trees) {
             if (!Michalow.onBlock(p[0], p[1], 1f) && !Michalow.onStreet(p[0], p[1], 1f)
-                    && !inParking(p[0], p[1])) {
+                    && !inParking(p[0], p[1]) && !inLandmark(p[0], p[1], 3f)) {
                 tree(p[0], p[1], p[2]);
             }
         }
@@ -1031,7 +1031,7 @@ public class WorldArea extends Area {
         float rad = yawDeg * MathUtils.degreesToRadians;
         float hx = Math.abs(MathUtils.cos(rad)) * 2.15f + Math.abs(MathUtils.sin(rad)) * 0.9f;
         float hz = Math.abs(MathUtils.sin(rad)) * 2.15f + Math.abs(MathUtils.cos(rad)) * 0.9f;
-        if (nearBuilding(x, z, 1.2f) || Michalow.onBlock(x, z, Math.max(hx, hz))) {
+        if (nearBuilding(x, z, 1.2f) || Michalow.onBlock(x, z, Math.max(hx, hz)) || inLandmark(x, z, 3f)) {
             return false;
         }
         for (float[] p : parkedBoxes) {
@@ -1081,7 +1081,7 @@ public class WorldArea extends Area {
             float x = Michalow.WEST + r.nextFloat() * (Michalow.EAST - Michalow.WEST);
             float z = Michalow.NORTH + r.nextFloat() * (Michalow.SOUTH - Michalow.NORTH);
             if (!Michalow.onStreet(x, z, 5f) && !Michalow.onBlock(x, z, 5f) && !nearBuilding(x, z, 6f)
-                    && !inPark(x, z) && !inParking(x, z)) {
+                    && !inPark(x, z) && !inParking(x, z) && !inLandmark(x, z, 3f)) {
                 tree(x, z, 0.78f + r.nextFloat() * 0.5f);
             }
         }
@@ -1149,6 +1149,15 @@ public class WorldArea extends Area {
             visual(x, 0.028f, z + (r.nextFloat() - 0.5f) * 6f, 1.5f + r.nextFloat() * 2.5f, 0.004f,
                     1f + r.nextFloat() * 1.6f, 0x2A3038);
         }
+    }
+
+    /** Strefy pływalni i targowiska są wolne od losowych drzew i zaparkowanych aut. */
+    private boolean inLandmark(float x, float z, float margin) {
+        boolean pool = Math.abs(x - Michalow.POOL_X) < 20f + margin
+                && Math.abs(z - Michalow.POOL_Z) < 12f + margin;
+        boolean market = Math.abs(x - Michalow.TARGOWISKO_X) < 21.5f + margin
+                && Math.abs(z - Michalow.TARGOWISKO_Z) < 14f + margin;
+        return pool || market;
     }
 
     private boolean inParking(float x, float z) {
