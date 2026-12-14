@@ -45,6 +45,7 @@ public class PostFx implements Disposable {
                     + "uniform float u_vignette;\n"
                     + "uniform float u_grain;\n"
                     + "uniform float u_wet;\n"
+                    + "uniform float u_autumn;\n"
                     + "uniform float u_time;\n"
                     + "float lum(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }\n"
                     + "void main() {\n"
@@ -65,6 +66,9 @@ public class PostFx implements Disposable {
                     + "  float l = lum(c);\n"
                     + "  c = mix(vec3(l), c, 1.05 + 0.25 * u_wet);\n"
                     + "  c *= u_tint;\n"
+                    + "  c.r += u_autumn * 0.045 * (1.0 - l);\n"
+                    + "  c.g -= u_autumn * 0.012;\n"
+                    + "  c.b -= u_autumn * 0.035;\n"
                     + "  c = pow(max(c, 0.0), vec3(0.96));\n"
                     + "  float contrast = 1.04 + 0.12 * u_wet;\n"
                     + "  c = (c - 0.5) * contrast + 0.5;\n"
@@ -153,7 +157,7 @@ public class PostFx implements Disposable {
     }
 
     /** Zamyka bufor i wyrzuca obraz na ekran przez shader. */
-    public void end(Color tint, float bloom, float vignette, float grain, float wet, float dt) {
+    public void end(Color tint, float bloom, float vignette, float grain, float wet, float dt, float autumn) {
         if (!ready()) {
             return;
         }
@@ -168,6 +172,7 @@ public class PostFx implements Disposable {
         shader.setUniformf("u_vignette", vignette);
         shader.setUniformf("u_grain", grain);
         shader.setUniformf("u_wet", wet);
+        shader.setUniformf("u_autumn", autumn);
         shader.setUniformf("u_time", time % 100f);
         batch.draw(fbo.getColorBufferTexture(), 0f, 0f, width, height, 0, 0, width, height, false, true);
         batch.end();
