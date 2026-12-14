@@ -39,7 +39,7 @@ public final class Models {
     }
 
     /** Szyby przepuszczają świat otoczenia, także z perspektywy kabiny. */
-    static final float GLASS_OPACITY = 0.26f;
+    static final float GLASS_OPACITY = 0.19f;
 
     static Material glassMaterial() {
         return glassMat(0x6E8694, GLASS_OPACITY);
@@ -178,12 +178,23 @@ public final class Models {
 
         // szyby
         MeshPartBuilder glass = BUILDER.part("glass", GL20.GL_TRIANGLES, ATTR, glassMaterial());
-        prism(glass, 0.44f, 0.96f, beltline + 0.02f, roof - 0.04f, beltline + 0.02f, beltline + 0.30f, hw - 0.10f, hw - 0.09f);
+        // Przednia szyba jest cienką taflą, a nie pełnym przezroczystym graniastosłupem.
+        // Poprzednia bryła tworzyła kilka nakładających się powierzchni i wyglądała jak dodatkowy klocek.
+        box(glass, 0.70f, 1.12f, 0f, 0.055f, 0.46f, 1.38f);
         box(glass, 0.12f, (beltline + roof) / 2f + 0.02f, hw - 0.085f, 0.62f, roof - beltline - 0.12f, 0.03f);
         box(glass, 0.12f, (beltline + roof) / 2f + 0.02f, -(hw - 0.085f), 0.62f, roof - beltline - 0.12f, 0.03f);
         box(glass, -0.56f, (beltline + roof) / 2f + 0.02f, hw - 0.085f, 0.60f, roof - beltline - 0.14f, 0.03f);
         box(glass, -0.56f, (beltline + roof) / 2f + 0.02f, -(hw - 0.085f), 0.60f, roof - beltline - 0.14f, 0.03f);
-        prism(glass, -1.00f, -0.90f, 1.02f, roof - 0.05f, 1.12f, roof - 0.05f, hw - 0.11f, hw - 0.10f);
+        // Tylna szyba również jest pojedynczą, cienką taflą. Widać przez nią tylną kanapę.
+        box(glass, -0.96f, 1.18f, 0f, 0.055f, 0.36f, 1.38f);
+
+        // Wnętrze widoczne przez szyby: dwa przednie fotele, tylna kanapa i deska.
+        MeshPartBuilder cabin = BUILDER.part("visible_cabin", GL20.GL_TRIANGLES, ATTR, mat(rgb(0x51483E)));
+        box(cabin, -0.16f, 0.66f, 0.36f, 0.48f, 0.58f, 0.40f);
+        box(cabin, -0.16f, 0.66f, -0.36f, 0.48f, 0.58f, 0.40f);
+        box(cabin, -1.18f, 0.64f, 0f, 0.38f, 0.48f, 1.24f);
+        MeshPartBuilder dash = BUILDER.part("visible_dash", GL20.GL_TRIANGLES, ATTR, mat(rgb(0x24242A)));
+        box(dash, 0.43f, 0.91f, 0f, 0.22f, 0.16f, 1.42f);
 
         // zderzaki, atrapa i listwy — czarny plastik
         MeshPartBuilder p = BUILDER.part("plastic", GL20.GL_TRIANGLES, ATTR, mat(rgb(0x1C1C1E)));
@@ -241,6 +252,19 @@ public final class Models {
                 box(arch, x, 0.56f, z > 0 ? hw - 0.02f : -(hw - 0.02f), 0.80f, 0.06f, 0.12f);
             }
         }
+        return BUILDER.end();
+    }
+
+    /** Jedno skrzydło drzwi z szybą i klamką, obracane w Vehicle wokół własnego zawiasu. */
+    public static Model carDoor(int bodyRgb) {
+        BUILDER.begin();
+        MeshPartBuilder shell = BUILDER.part("door_shell", GL20.GL_TRIANGLES, ATTR, shiny(rgb(bodyRgb), 24f, 0.35f));
+        box(shell, 0f, 0.31f, 0f, 0.96f, 0.62f, 0.075f);
+        MeshPartBuilder glass = BUILDER.part("door_glass", GL20.GL_TRIANGLES, ATTR, glassMaterial());
+        box(glass, 0f, 0.72f, 0f, 0.82f, 0.25f, 0.035f);
+        MeshPartBuilder trim = BUILDER.part("door_trim", GL20.GL_TRIANGLES, ATTR, mat(rgb(0x202024)));
+        box(trim, 0.28f, 0.32f, 0.045f, 0.14f, 0.035f, 0.025f);
+        box(trim, 0f, 0.015f, 0f, 0.96f, 0.035f, 0.08f);
         return BUILDER.end();
     }
 
