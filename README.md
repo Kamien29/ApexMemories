@@ -1,4 +1,4 @@
-# Apex: Wspomnienia — v14: Michałów, jesień, mechanika i nocne wyścigi
+# Apex: Wspomnienia — v15: pełna siatka Michałowa i centrum Radomia
 
 Realistyczny symulator życia, muzyki i mechaniki. Radom, osiedle **Michałów**, rok **2002**.
 Mieszkasz z rodzicami na parterze wieżowca przy **Królewskiej 1**.
@@ -13,19 +13,36 @@ Java + LibGDX 1.12.1, Android Studio. Bez Unity i bez C#.
 > (`HomeArea`, `StreetArea`, `AreaManager`, `Doors`) — rozpakowanie na stary folder je zostawi i kompilacja padnie.
 > Kopie leżą w `arquivo/`.
 >
-> **Mapa jest teraz z twojego planu.** Z OpenStreetMap, który położyłeś na mesie, wziąłem nazwy i układ ulic,
-> a ze zdjęcia z mapy to, że przy **Królewskiej 1 stoi wieżowiec**, a nie czteropiętrowy blok — i tak jest w grze.
-> Czego nie wziąłem: plan MPU z 2021 r. (`Plany_Radomia_2021_02.pdf`) to indeks planów zagospodarowania bez
-> warstwy tekstowej i bez nazw ulic w czytelnej skali — nie dało się z niego nic odczytać ponad to, co już
-> było na OSM. Zdjęcie lotnicze posłużyło za wzór dla rzędów bloków, parkingów i podwórek.
+> **Mapa v15.** Na podstawie dwóch zrzutów mapy od użytkownika i publicznego planu Michałowa powstał
+> jeden wektorowy graf ulic, dróg osiedlowych i alejek. Zawiera 37 nazwanych ścieżek i 223 odcinki,
+> połączone w jedną sieć, z dojazdem do centrum i Rynku. Ten sam graf zasila świat 3D, minimapę i mapę
+> pełnoekranową. Zobacz szczegółowy opis i źródła w [docs/mapa-michalow.md](docs/mapa-michalow.md).
 >
-> **Mapa nie jest jeszcze pełnym GIS 1:1.** Michałów jest zbudowany z ręcznie opisanych odcinków ulic,
-> obróconych bloków, podwórek, parkingów i punktów orientacyjnych. W v14 świat rozszerzono do ok.
-> 620 × 1160 m; dodano kręte drogi wewnętrzne, trawniki, alejki, pływalnię Delfin, targowisko i stylizowane
-> dojście do Rynku. Odległości nadal są skompresowane, a główna siatka ulic uproszczona, zamiast wiernie
-> odwzorowywać wszystkie zakręty i położenie budynków z OSM. Sklepy są osadzone w 2002 r. (Społem, kiosk
-> Ruchu, CPN), a nie odpowiadają dzisiejszym szyldom (Biedronka, Żabka, M Park).
+> **Uczciwe ograniczenie:** współrzędne są ręcznie zwektoryzowane i skompresowane, a nie zaimportowane z
+> surowego GIS/Overpass. Siatka dróg jest kompletna i spójna dla aktualnego obszaru gry, ale dokładne
+> georeferencje 1:1, każdy chodnik i wszystkie obrysy budynków wymagają jeszcze danych GIS oraz dalszego
+> porównania z archiwalnymi zdjęciami. Wieżowiec gracza pozostaje przy Królewskiej 1. Sklepy są osadzone
+> w 2002 r. (Społem, kiosk Ruchu, CPN), a nie odpowiadają dzisiejszym szyldom.
 
+
+## Co poprawione w v15
+
+**Cała siatka drogowa Michałowa i dojazd do centrum.** Stary, konkurencyjny układ prostych odcinków
+został usunięty. Jedynym źródłem danych jest teraz `Michalow.ROAD_GRID`: 37 polilinii i 223 odcinki,
+podzielone na arterie, ulice zbiorcze, drogi lokalne i ciągi piesze. Odtworzono główne osie:
+Warszawską, Piastowską, Królowej Jadwigi, Królewską, Władysława Łokietka, Jana III Sobieskiego,
+Stanisława Żółkiewskiego, Mieszka I, Jagiellońską i Józefowską. Dodano łuki i pętle podwórkowe,
+łączniki do parku, pływalni, targowiska i szkół oraz połączenie do centrum: Malczewskiego, Kilińskiego,
+Wałowa, 25 Czerwca, Reja, Rwańska i Rynek.
+
+**Wspólny rendering mapy.** Świat 3D, minimapa i pełnoekranowy `MapPanel` rysują tę samą geometrię.
+Drogi mają klasy nawierzchni, chodniki, pobocza i oznakowanie. Pełnoekranowa mapa pokazuje nazwy
+głównych ulic, obrócone bloki, park, pływalnię Delfin, targowisko, szkoły, kościół, Rynek, samochód
+i pozycję gracza. Usunięto starą siatkę prostokątnych ulic.
+
+**Testy spójności geometrii.** Testy sprawdzają komplet głównych nazw, jedną połączoną sieć ulic,
+zakres węzłów, brak dróg przecinających 40 obrysów bloków, parkingi poza budynkami i prawidłowe
+obroty bloków. Szczegóły oraz źródła: [docs/mapa-michalow.md](docs/mapa-michalow.md).
 
 ## Co poprawione w v14
 
