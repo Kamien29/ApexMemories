@@ -213,8 +213,8 @@ public final class Michalow {
         // Łuki prowadzą między obrysami bloków, zamiast przecinać ich bryły.
         road(-36f, -43f, -16f, -43f, 5.8f, false);
         road(-16f, -43f, -18f, -16f, 5.8f, false);
-        road(-18f, -16f, 5f, -26f, 5.8f, false);
-        road(5f, -26f, 22f, -7f, 5.8f, false);
+        road(-18f, -16f, 5f, -21.5f, 5.8f, false);
+        road(5f, -21.5f, 22f, -7f, 5.8f, false);
         road(22f, -7f, 46f, 5f, 5.8f, false);
         road(46f, 5f, 73f, 3f, 5.8f, false);
         road(73f, 3f, 91f, -9f, 5.8f, false);
