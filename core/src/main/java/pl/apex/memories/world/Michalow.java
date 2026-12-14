@@ -21,10 +21,10 @@ import java.util.ArrayList;
  */
 public final class Michalow {
     // --- granice świata ---
-    public static final float WEST = -60f;
+    public static final float WEST = -260f;
     public static final float EAST = 362f;
     public static final float NORTH = -162f;
-    public static final float SOUTH = 178f;
+    public static final float SOUTH = 960f;
 
     // --- osie ulic (gra) ---
     public static final float KROLEWSKA_Z = 0f;
@@ -133,6 +133,16 @@ public final class Michalow {
         street("dojazdowa", true, -38f, 12f, 130f, 6f, false);
         street("dojazdowa", true, -115f, 12f, 120f, 6f, false);
         street("dojazdowa", false, 112f, JADWIGI_Z, KROLEWSKA_Z, 6f, false);
+
+        // Podejście do śródmieścia: siatka dróg jest uproszczona, ale Rynek ma osobny
+        // węzeł przestrzenny oparty o rzeczywiste położenie względem Michałowa.
+        street("Malczewskiego", false, -154f, 690f, 930f, 10f, true);
+        street("Kilińskiego", false, -218f, 700f, 930f, 8f, false);
+        street("Wałowa", false, -112f, 735f, 930f, 8f, false);
+        street("25 Czerwca", true, 760f, -250f, -30f, 12f, true);
+        street("Reja", true, 824f, -246f, -118f, 8f, false);
+        street("Rwańska", true, 900f, -236f, -130f, 8f, false);
+        street("Rynek", true, 868f, -236f, -132f, 18f, false);
 
         // --- Królewska, strona południowa (nieparzyste; pod 1 stoi wieżowiec gracza) ---
         block(60f, 20f, 34f, 12f, 5, TINTS[1], "3", -1, true);
