@@ -225,7 +225,7 @@ public final class InteriorAreas {
                 c -> {
                     Prop h = c.interaction.getHeld();
                     if (h != null && h.forSale) {
-                        c.shopping.addToBasket(c, h);
+                        c.shopping.placeOnCounter(c, h);
                     } else if (!c.shopping.isEmpty()) {
                         c.shopping.checkout(c, wxBag, yBag, wzBag);
                     }
