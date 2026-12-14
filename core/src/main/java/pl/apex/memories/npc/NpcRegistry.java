@@ -53,6 +53,12 @@ public final class NpcRegistry {
         ALL.add(new NpcDef("marian", "Marian Kaczmarek", Role.NEIGHBOR, "sąsiad z piętra", "upstairs neighbour", 0x657A58)
                 .traits(0.45f, 0.85f, 0.35f, 0.6f).taste(Genre.HARD, Genre.ROCK)
                 .shift(0, 24, AreaId.HOME, NpcDef.ALL_DAYS));
+        ALL.add(new NpcDef("teresa", "Teresa Wójcik", Role.NEIGHBOR, "sąsiadka z wyższego piętra", "upstairs neighbour", 0x9A6B83)
+                .traits(0.3f, 0.92f, 0.2f, 0.9f).taste(Genre.ROCK, Genre.ALT)
+                .shift(0, 24, AreaId.HOME, NpcDef.ALL_DAYS));
+        ALL.add(new NpcDef("wacek", "Wacław „Wacek” Wójcik", Role.NEIGHBOR, "sąsiad z wyższego piętra", "upstairs neighbour", 0x6B785F)
+                .traits(0.55f, 0.78f, 0.42f, 0.55f).taste(Genre.HARD, Genre.GRUNGE)
+                .shift(0, 24, AreaId.HOME, NpcDef.ALL_DAYS));
     }
 
     private NpcRegistry() {
