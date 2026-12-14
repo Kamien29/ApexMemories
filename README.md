@@ -1,12 +1,12 @@
-# Apex: Wspomnienia — v12: przezroczyste szyby kabiny, testy i CI
+# Apex: Wspomnienia — v13: prowadzenie, zakupy, konsekwencje i piętra
 
 Realistyczny symulator życia, muzyki i mechaniki. Radom, osiedle **Michałów**, rok **2002**.
 Mieszkasz z rodzicami na parterze bloku przy **Królewskiej 1**.
 Java + LibGDX 1.12.1, Android Studio. Bez Unity i bez C#.
 
 > **Stan builda (14 grudnia 2026):** GitHub Actions zaliczył `:core:test` oraz
-> `:android:assembleDebug` na JDK 17, Gradle 8.2 i Android SDK 34. To potwierdza testy jednostkowe
-> i kompilację APK debug; obraz szyb w działającej grze warto jeszcze sprawdzić na emulatorze lub telefonie.
+> `:android:assembleDebug` na JDK 17, Gradle 8.2 i Android SDK 34. Ostatni run #18 zakończył się
+> `BUILD SUCCESSFUL`; nadal zalecany jest test całej rozgrywki na emulatorze lub telefonie.
 >
 > **Rozpakuj do pustego folderu.** Z `core` zniknęły klasy z poprzednich wersji
 > (`HomeArea`, `StreetArea`, `AreaManager`, `Doors`) — rozpakowanie na stary folder je zostawi i kompilacja padnie.
@@ -23,6 +23,32 @@ Java + LibGDX 1.12.1, Android Studio. Bez Unity i bez C#.
 > prawdziwe osiedle leży ukośnie. Sklepy są z 2002 r. (Społem, kiosk Ruchu, CPN), a nie te, które stoją tam
 > dziś na planie (Biedronka, Żabka, M Park).
 
+
+## Co poprawione w v13
+
+**Jazda i skrzynia automatyczna.** Symulacja fizyki pracuje w podkrokach do 1/60 s, dzięki czemu spadki FPS
+mniej rozstrajają zachowanie auta. Automat ma konwerter momentu, nie gaśnie na światłach, sam zmienia biegi
+i ma osobny wybór D/R na postoju. Hamulec nie przełącza się już wstecznie w gaz. Skrzynia manualna zachowuje
+sprzęgło i ręczną zmianę biegów.
+
+**Sklep i plecak.** Produkty można włożyć do koszyka albo położyć bezpośrednio na ladzie. Po zapłacie
+powstaje fizyczna torba. Jej rozpakowanie jest atomowe: jeśli plecak nie mieści całego zakupu, nic nie
+znika z torby. Towaru sklepowego nie da się bezpłatnie schować do plecaka zwykłą akcją.
+
+**Kradzież i konsekwencje.** Próba wyniesienia sklepowego produktu bez koszyka ma bazową szansę wykrycia
+14%, rosnącą wraz z podejrzeniem do maksymalnie 62%. Udana kradzież trafia do ekwipunku. Przy wykryciu
+towar przepada, gracz odbywa tydzień kary w czasie gry, płaci grzywnę, a zapis pamięta liczbę prób i zatrzymań.
+Na tym etapie policja jest zdarzeniem systemowym, bez osobnego patrolującego radiowozu i wnętrza celi.
+
+**Królewska 1.** Dodano kolizje brakujących ścian klatki i mieszkania, poprawiono przesuwanie postaci przy
+narożnikach i dodano możliwość wchodzenia po niskich stopniach. Klatka prowadzi na dwa dostępne piętra
+z podstawowym wyposażeniem i czterema sąsiadami (Jadwiga, Marian, Teresa i Wacek), z którymi można rozmawiać.
+To rozbudowa klatki i kilku mieszkań, a nie pełne umeblowanie wszystkich jedenastu kondygnacji.
+
+**Testy regresyjne i automatyczna kompilacja.** Testy obejmują materiał szyb, stan auta, automat, plecak,
+kradzież, kolizje ścian i wspinanie po kolejnych stopniach. CI wykonuje `:core:test` i buduje
+`:android:assembleDebug`. Lokalnie: `gradle --no-daemon :core:test :android:assembleDebug`
+(JDK 17, Android SDK 34).
 
 ## Co poprawione w v12
 
@@ -51,7 +77,8 @@ Lokalnie: `gradle --no-daemon :core:test :android:assembleDebug` (JDK 17, Androi
 Obok: DO KOSZYKA, DO PLECAKA, ODŁÓŻ. Prawy górny róg: PLECAK, TEL, MAPA, DZIENNIK, MENU.
 
 **W samochodzie:** lewy kciuk — kierownica (lewo/prawo), po prawej duże pedały **GAZ** i **HAMULEC**,
-nad nimi ODPAL/ZGAŚ, BIEG +/−, SKRZYNIA (auto/ręczna) i RĘCZNY (hamulec ręczny, trzymasz). Okrągły przycisk — WYSIĄDŹ.
+nad nimi ODPAL/ZGAŚ, BIEG +/−, SKRZYNIA (auto/ręczna) i RĘCZNY (hamulec ręczny, trzymasz).
+W automacie przycisk **R/D** zmienia kierunek dopiero po zatrzymaniu. Okrągły przycisk — WYSIĄDŹ.
 Na tablicy prawdziwe zegary: obrotomierz, prędkościomierz, paliwo, temperatura, bieg i lampki kontrolne.
 
 **Gryf (trzymasz telefon jak gryf):** strony ekranu to gryf. Lewy kciuk dociska progi, prawy pasek szarpie struny.
