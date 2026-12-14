@@ -29,19 +29,19 @@ public final class Michalow {
     // --- osie ulic (gra) ---
     public static final float KROLEWSKA_Z = 0f;
     public static final float KROLEWSKA_BEND_X = 190f;
-    public static final float JADWIGI_Z = -72f;
-    public static final float PIASTOWSKA_Z = -140f;
+    public static final float JADWIGI_Z = -80f;
+    public static final float PIASTOWSKA_Z = -155f;
     public static final float JAGIELLONSKA_Z = 52f;
     public static final float SOBIESKIEGO_Z = 104f;
-    public static final float ZOLKIEWSKIEGO_Z = 150f;
+    public static final float ZOLKIEWSKIEGO_Z = 160f;
     public static final float LOKIETKA_X = 0f;
     public static final float WARSZAWSKA_X = -42f;
     public static final float MIESZKA_X = 330f;
     public static final float JOZEFOWSKA_X = 236f;
     /** Uliczka dojazdowa za blokami przy Królewskiej (garaże, śmietniki). */
     public static final float DOJAZD_Z = 32f;
-    public static final float RONDO_X = -42f;
-    public static final float RONDO_Z = 150f;
+    public static final float RONDO_X = -102f;
+    public static final float RONDO_Z = 160f;
     /** Park Michałów i kościół — punkty orientacyjne z planu. */
     public static final float PARK_X = 280f;
     public static final float PARK_Z = -106f;
@@ -278,8 +278,8 @@ public final class Michalow {
                 250f, -80f, 266f, -67f, 289f, -58f, 330f, -58f,
                 330f, -10f, 330f, 38f, 330f, 90f);
         path("Pętla północna", 5.2f, RoadType.LOCAL,
-                50f, -151f, 15f, -150f, 8f, -130f, 8f, -105f,
-                20f, -90f, 35f, -84f, 70f, -84f, 110f, -84f,
+                50f, -151f, 15f, -150f, 8f, -130f, 5f, -112f,
+                5f, -95f, 35f, -84f, 70f, -84f, 110f, -84f,
                 150f, -84f, 180f, -84f, 200f, -80f);
         path("Pętla środkowo-wschodnia", 5.2f, RoadType.LOCAL,
                 207f, 40f, 215f, 40f, 240f, 38f, 290f, 38f, 330f, 38f);
@@ -310,7 +310,7 @@ public final class Michalow {
         path("Alejka centralna wschodnia", 2f, RoadType.FOOTWAY,
                 154f, -9f, 170f, -16f, 188f, -23f, 205f, -30f);
         path("Alejka południowa zachodnia", 2f, RoadType.FOOTWAY,
-                70f, 68f, 82f, 77f, 100f, 83f, 119f, 88f);
+                70f, 88f, 100f, 90f, 119f, 88f);
         path("Alejka południowa wschodnia", 2f, RoadType.FOOTWAY,
                 181f, 111f, 212f, 110f, 234f, 94f, 248f, 73f);
         path("Alejka szkolna Piastowska", 2.2f, RoadType.FOOTWAY,
