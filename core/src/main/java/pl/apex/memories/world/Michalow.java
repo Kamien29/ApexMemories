@@ -269,15 +269,9 @@ public final class Michalow {
         block(106f, 20f, 30f, 12f, 5, TINTS[2], "5", -1, true);
         block(148f, 20f, 28f, 12f, 4, TINTS[3], "7", -1, true);
         block(174f, 20f, 20f, 12f, 5, TINTS[4], "9", -1, true);
-        block(42f, 50f, 36f, 12f, 5, TINTS[0], null, -1, true);
-        block(94f, 50f, 32f, 12f, 4, TINTS[5], null, -1, false);
-        block(146f, 50f, 30f, 12f, 5, TINTS[2], null, -1, false);
         // --- Królewska, strona północna (parzyste) ---
-        block(44f, -26f, 34f, 12f, 5, TINTS[3], "2", 1, true);
         block(92f, -26f, 30f, 12f, 5, TINTS[0], "4", 1, true);
         block(134f, -26f, 28f, 12f, 4, TINTS[4], "6", 1, true);
-        block(176f, -26f, 24f, 12f, 5, TINTS[1], "8", 1, true);
-        block(40f, -54f, 36f, 12f, 5, TINTS[5], null, 1, true);
         block(92f, -54f, 30f, 12f, 4, TINTS[2], null, 1, true);
         block(250f, -54f, 28f, 12f, 5, TINTS[0], null, 1, false);
         // --- wieżowce przy Królowej Jadwigi (25 i 27 z planu) ---
@@ -319,8 +313,6 @@ public final class Michalow {
         block(250f, 126f, 36f, 11f, 5, TINTS[1], null, 1, false, 4f);
 
         // --- pas między Sobieskiego a Żółkiewskiego ---
-        row(96f, 118f, 3, 28f, 12f, 4, -1, false, 0);
-        row(230f, 118f, 2, 26f, 12f, 5, -1, false, 2);
     }
 
     private Michalow() {
