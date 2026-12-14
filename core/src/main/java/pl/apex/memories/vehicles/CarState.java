@@ -43,6 +43,28 @@ public class CarState {
     /** Części zlecone mechanikowi (naprawia je, gdy auto stoi w warsztacie). */
     public boolean[] repairQueue = new boolean[CarPart.values().length];
 
+    /** Migracja pól nowych mechanik dla starszych zapisów JSON. */
+    public void normalize() {
+        if (doorsOpen == null || doorsOpen.length != 4) {
+            boolean[] old = doorsOpen;
+            doorsOpen = new boolean[4];
+            if (old != null) System.arraycopy(old, 0, doorsOpen, 0, Math.min(old.length, doorsOpen.length));
+        }
+        if (doorCondition == null || doorCondition.length != 4) {
+            float[] old = doorCondition;
+            float[] defaults = {0.82f, 0.86f, 0.78f, 0.84f};
+            doorCondition = new float[4];
+            for (int i = 0; i < doorCondition.length; i++) {
+                doorCondition[i] = old != null && i < old.length ? old[i] : defaults[i];
+            }
+        }
+        for (int i = 0; i < doorCondition.length; i++) {
+            doorCondition[i] = Math.max(0f, Math.min(1f, doorCondition[i]));
+        }
+        if (assembly == null) assembly = new EngineAssemblyState();
+        assembly.normalize();
+    }
+
     /** Stan faktyczny części z uwzględnieniem ukrytych błędów. */
     public float eff(CarPart p) {
         int i = p.ordinal();
