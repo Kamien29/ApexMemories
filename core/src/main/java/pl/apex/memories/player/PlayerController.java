@@ -116,15 +116,22 @@ public class PlayerController {
         }
         lastSin = sn;
 
-        position.x += move.x;
-        BoundingBox s = overlapping();
-        if (s != null && !tryStepUp()) {
-            position.x = move.x > 0f ? s.min.x - RADIUS - EPS : s.max.x + RADIUS + EPS;
+        BoundingBox s;
+        // Nie rozwiązuj kolizji na osi, po której gracz się nie porusza:
+        // depenetracja w bok przy zerowym ruchu pozwalała obchodzić narożniki ścian.
+        if (Math.abs(move.x) > EPS) {
+            position.x += move.x;
+            s = overlapping();
+            if (s != null && !tryStepUp()) {
+                position.x = move.x > 0f ? s.min.x - RADIUS - EPS : s.max.x + RADIUS + EPS;
+            }
         }
-        position.z += move.z;
-        s = overlapping();
-        if (s != null && !tryStepUp()) {
-            position.z = move.z > 0f ? s.min.z - RADIUS - EPS : s.max.z + RADIUS + EPS;
+        if (Math.abs(move.z) > EPS) {
+            position.z += move.z;
+            s = overlapping();
+            if (s != null && !tryStepUp()) {
+                position.z = move.z > 0f ? s.min.z - RADIUS - EPS : s.max.z + RADIUS + EPS;
+            }
         }
 
         velocityY -= GRAVITY * dt;
