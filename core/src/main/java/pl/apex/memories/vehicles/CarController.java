@@ -198,7 +198,7 @@ public class CarController {
     /** Próba odpalenia: akumulator, instalacja i układ paliwowy decydują, czy zapali. */
     public boolean tryStart(GameContext ctx) {
         CarState car = ctx.state.car;
-        car.assembly.normalize();
+        car.normalize();
         if (!car.assembly.readyToRun()) {
             ctx.toast(Lang.pick("Silnik nie jest kompletny albo mocowania są niedokręcone. Sprawdź podzespoły pod maską.",
                     "The engine is incomplete or fasteners are loose. Check the components under the bonnet."));
@@ -267,6 +267,7 @@ public class CarController {
 
     private void updateStep(GameContext ctx, CollisionWorld world, float dt) {
         CarState car = ctx.state.car;
+        car.normalize();
         float eng = car.eff(CarPart.ENGINE);
         float gbx = car.eff(CarPart.GEARBOX);
         float clu = car.eff(CarPart.CLUTCH);
