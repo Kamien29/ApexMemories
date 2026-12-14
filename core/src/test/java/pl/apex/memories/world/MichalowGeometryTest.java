@@ -18,6 +18,45 @@ public class MichalowGeometryTest {
     }
 
     @Test
+    public void innerRoadsNeverCutThroughApartmentFootprints() {
+        for (Michalow.RoadSegment road : Michalow.ESTATE_ROADS) {
+            for (int step = 0; step <= 60; step++) {
+                float t = step / 60f;
+                float x = road.x1 + (road.x2 - road.x1) * t;
+                float z = road.z1 + (road.z2 - road.z1) * t;
+                for (Michalow.Block block : Michalow.BLOCKS) {
+                    float rad = block.yawDeg * (float) Math.PI / 180f;
+                    float dx = x - block.x;
+                    float dz = z - block.z;
+                    float localX = dx * (float) Math.cos(rad) - dz * (float) Math.sin(rad);
+                    float localZ = dx * (float) Math.sin(rad) + dz * (float) Math.cos(rad);
+                    boolean overlaps = Math.abs(localX) < block.w / 2f + road.width / 2f
+                            && Math.abs(localZ) < block.d / 2f + road.width / 2f;
+                    assertFalse("Estate road crosses a slab at (" + block.x + ", " + block.z + ")",
+                            overlaps);
+                }
+            }
+        }
+    }
+
+    @Test
+    public void parkingLotsArePlacedOutsideBuildingFootprints() {
+        for (Michalow.ParkingLot lot : Michalow.PARKING_LOTS) {
+            for (Michalow.Block block : Michalow.BLOCKS) {
+                float rad = block.yawDeg * (float) Math.PI / 180f;
+                float dx = lot.x - block.x;
+                float dz = lot.z - block.z;
+                float localX = dx * (float) Math.cos(rad) - dz * (float) Math.sin(rad);
+                float localZ = dx * (float) Math.sin(rad) + dz * (float) Math.cos(rad);
+                float radius = Math.max(lot.w, lot.d) / 2f;
+                boolean overlaps = Math.abs(localX) < block.w / 2f + radius
+                        && Math.abs(localZ) < block.d / 2f + radius;
+                assertFalse("Parking bay overlaps an apartment footprint", overlaps);
+            }
+        }
+    }
+
+    @Test
     public void rotatedSlabFootprintIncludesItsCentre() {
         Michalow.Block rotated = null;
         for (Michalow.Block block : Michalow.BLOCKS) {
