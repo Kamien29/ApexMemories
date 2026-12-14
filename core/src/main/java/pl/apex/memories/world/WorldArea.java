@@ -9,6 +9,7 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g3d.Environment;
 import com.badlogic.gdx.graphics.g3d.Model;
 import com.badlogic.gdx.graphics.g3d.ModelBatch;
+import com.badlogic.gdx.graphics.g3d.ModelInstance;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector3;
 import com.badlogic.gdx.math.collision.BoundingBox;
@@ -1132,6 +1133,10 @@ public class WorldArea extends Area {
             if (cam.position.dst2(tmpB.set(w.x, 0.9f, w.z)) < far2) {
                 w.body.render(mb, env);
             }
+        }
+        for (Leaf leaf : fallingLeaves) {
+            leaf.model.transform.getTranslation(tmpB);
+            if (cam.position.dst2(tmpB) < far2) mb.render(leaf.model, env);
         }
     }
 
