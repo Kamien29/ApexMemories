@@ -27,7 +27,7 @@ public class NpcEntity implements Interactable, Disposable {
         this.spot.set(spot);
         solid.set(new Vector3(spot.x - 0.3f, spot.y, spot.z - 0.3f), new Vector3(spot.x + 0.3f, spot.y + 1.8f, spot.z + 0.3f));
         action.set(new Vector3(spot.x - 0.5f, spot.y, spot.z - 0.5f), new Vector3(spot.x + 0.5f, spot.y + 1.9f, spot.z + 0.5f));
-        body.place(spot.x, spot.z, 0f, 0f);
+        body.place(spot.x, spot.y, spot.z, 0f, 0f);
     }
 
     public void update(float px, float pz, float time) {
@@ -37,7 +37,7 @@ public class NpcEntity implements Interactable, Disposable {
             yaw = MathUtils.atan2(dx, dz) * MathUtils.radiansToDegrees;
         }
         body.setWalk(MathUtils.sin(time * 0.6f + spot.x) * 0.25f);
-        body.place(spot.x, spot.z, yaw, MathUtils.sin(time * 1.6f + spot.x) * 0.010f);
+        body.place(spot.x, spot.y, spot.z, yaw, MathUtils.sin(time * 1.6f + spot.x) * 0.010f);
     }
 
     public void render(ModelBatch mb, Environment env) {
