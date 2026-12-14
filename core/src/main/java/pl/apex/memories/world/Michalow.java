@@ -13,9 +13,9 @@ import java.util.ArrayList;
  * i PSP nr 30 im. Królowej Jadwigi na północy) oraz to, że przy Królewskiej 1 stoi WIEŻOWIEC,
  * a nie czteropiętrowy blok — widać to na zdjęciu z mapy.
  *
- * [assumed: odległości są mocno ściśnięte — świat ma ok. 420 × 335 m zamiast ok. 1,5 × 1 km, a siatka
+ * [assumed: odległości są mocno ściśnięte — świat ma ok. ok. 620 × 1,1 km po kompresji względem miasta, a nie pełna skala 1:1, a siatka
  * ulic jest wyprostowana do osi świata. Przy skali 1:1 spacer po chleb trwałby kwadrans; przy tej
- * sklep spożywczy jest 50 m od klatki, a najdalszy punkt osiedla 300 m]
+ * sklep spożywczy jest 50 m od klatki, a Rynek jest osobną, przybliżoną strefą śródmieścia]
  * [assumed: sklepy i lokale są z 2002 r. (Społem, kiosk Ruchu, CPN), a nie te, które stoją tam dziś
  * na planie z 2021 r. — plan dał mi układ ulic i budynków, nie szyldy sprzed dwudziestu lat]
  */
@@ -47,6 +47,9 @@ public final class Michalow {
     public static final float PARK_Z = -106f;
     public static final float KOSCIOL_X = 150f;
     public static final float KOSCIOL_Z = -50f;
+    /** Rynek i ratusz: położenie w mapie gry skompresowane względem odległości geograficznej. */
+    public static final float MARKET_X = -184f;
+    public static final float MARKET_Z = 868f;
 
     /** Ulica: biegnie wzdłuż X (pozioma) albo wzdłuż Z (pionowa). */
     public static final class Street {
