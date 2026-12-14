@@ -20,7 +20,7 @@ Java + LibGDX 1.12.1, Android Studio. Bez Unity i bez C#.
 > było na OSM. Zdjęcie lotnicze posłużyło za wzór dla rzędów bloków, parkingów i podwórek.
 >
 > **Mapa nie jest jeszcze pełnym GIS 1:1.** Michałów jest zbudowany z ręcznie opisanych odcinków ulic,
-> bloków i punktów orientacyjnych. W v14 świat rozszerzono do ok. 620 × 1120 m, dodając stylizowane
+> bloków i punktów orientacyjnych. W v14 świat rozszerzono do ok. 620 × 1160 m, dodając stylizowane
 > dojście do centrum i Rynek. Odległości nadal są skompresowane, a ulice uproszczone i wyprostowane do osi
 > świata, zamiast odtwarzać wszystkie zakręty i położenie budynków z OSM. Sklepy są osadzone w 2002 r.
 > (Społem, kiosk Ruchu, CPN), a nie odpowiadają dzisiejszym szyldom (Biedronka, Żabka, M Park).
