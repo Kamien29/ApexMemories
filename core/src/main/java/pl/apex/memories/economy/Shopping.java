@@ -68,6 +68,24 @@ public class Shopping {
         return true;
     }
 
+    /** Odkłada produkt z ręki bezpośrednio na ladę. Koszyk nie jest do tego wymagany. */
+    public boolean placeOnCounter(GameContext ctx, Prop p) {
+        if (ctx == null || p == null || !p.forSale || ctx.interaction.getHeld() != p) {
+            if (ctx != null) {
+                ctx.toast(Lang.pick("Weź produkt do ręki, aby położyć go na ladzie.",
+                        "Pick up the product before placing it on the counter."));
+            }
+            return false;
+        }
+        long price = Math.round(p.priceGr * discount(ctx));
+        basket.add(new Line(p.stack.copy(), price));
+        String label = p.stack.label();
+        ctx.interaction.drop();
+        ctx.area.destroy(p);
+        ctx.toast(Lang.pick("Na ladzie: ", "On the counter: ") + label);
+        return true;
+    }
+
     /** Płaci za koszyk; torba z zakupami pojawia się na ladzie (x, y, z). */
     public boolean checkout(GameContext ctx, float x, float y, float z) {
         if (basket.isEmpty()) {
