@@ -341,13 +341,31 @@ public final class Michalow {
                 }
             }
         }
+        for (RoadSegment road : ESTATE_ROADS) {
+            float dx = road.x2 - road.x1;
+            float dz = road.z2 - road.z1;
+            float length2 = dx * dx + dz * dz;
+            float t = length2 < 0.0001f ? 0f
+                    : Math.max(0f, Math.min(1f, ((x - road.x1) * dx + (z - road.z1) * dz) / length2));
+            float px = road.x1 + t * dx;
+            float pz = road.z1 + t * dz;
+            float ex = x - px;
+            float ez = z - pz;
+            float limit = road.width / 2f + margin;
+            if (ex * ex + ez * ez < limit * limit) return true;
+        }
         return false;
     }
 
-    /** Czy punkt wpada w blok mieszkalny. */
+    /** Czy punkt wpada w bryłę bloku, z uwzględnieniem kąta ustawienia budynku. */
     public static boolean onBlock(float x, float z, float margin) {
         for (Block b : BLOCKS) {
-            if (Math.abs(x - b.x) < b.w / 2f + margin && Math.abs(z - b.z) < b.d / 2f + margin) {
+            float rad = b.yawDeg * (float) Math.PI / 180f;
+            float dx = x - b.x;
+            float dz = z - b.z;
+            float localX = dx * (float) Math.cos(rad) - dz * (float) Math.sin(rad);
+            float localZ = dx * (float) Math.sin(rad) + dz * (float) Math.cos(rad);
+            if (Math.abs(localX) < b.w / 2f + margin && Math.abs(localZ) < b.d / 2f + margin) {
                 return true;
             }
         }
