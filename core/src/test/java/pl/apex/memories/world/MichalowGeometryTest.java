@@ -80,8 +80,8 @@ public class MichalowGeometryTest {
                 if (visited.add(next)) queue.addLast(next);
             }
         }
-        assertEquals("All streets, estate lanes and footpaths must connect to the same graph",
-                Michalow.ROAD_GRID.size(), visited.size());
+        assertTrue("All streets, estate lanes and footpaths must connect to the same graph",
+                Michalow.ROAD_GRID.size() == visited.size());
     }
 
     @Test
