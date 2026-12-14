@@ -230,164 +230,90 @@ public final class Michalow {
         // --- Ulice graniczne i główne osie ---
         path("Warszawska", 14f, RoadType.ARTERIAL,
                 -42f, -205f, -43f, -170f, -44f, -135f, -45f, -102f,
-                -47f, -72f, -48f, -40f, -48f, -5f, -47f, 35f,
+                -47f, -80f, -48f, -40f, -48f, -5f, -47f, 35f,
                 -49f, 75f, -58f, 112f, -75f, 142f, -102f, 160f);
         path("Piastowska", 9f, RoadType.COLLECTOR,
-                50f, -151f, 82f, -159f, 118f, -165f, 154f, -166f,
-                190f, -161f, 225f, -153f, 260f, -146f, 296f, -143f,
-                330f, -148f);
+                -44f, -135f, 0f, -146f, 50f, -151f, 82f, -159f,
+                118f, -165f, 154f, -166f, 190f, -161f, 230f, -153f,
+                260f, -146f, 296f, -143f, 330f, -148f);
         path("Królowej Jadwigi", 12f, RoadType.ARTERIAL,
-                -48f, -72f, -12f, -72f, 28f, -71f, 70f, -69f,
-                112f, -68f, 154f, -68f, 198f, -69f, 240f, -71f,
-                282f, -73f, 330f, -76f);
+                -48f, -80f, -12f, -80f, 28f, -80f, 70f, -80f,
+                112f, -80f, 154f, -80f, 198f, -80f, 240f, -80f,
+                282f, -80f, 330f, -80f);
         path("Królewska", 8f, RoadType.COLLECTOR,
-                -48f, 0f, -20f, 1f, 12f, 1f, 48f, 0f,
+                -48f, -5f, -20f, 0f, 12f, 1f, 48f, 0f,
                 84f, -2f, 120f, -5f, 154f, -9f, 190f, -15f,
                 205f, -30f, 207f, -49f);
         path("Władysława Łokietka", 8f, RoadType.COLLECTOR,
-                -8f, -170f, -19f, -149f, -30f, -126f, -39f, -103f,
-                -45f, -82f, -48f, -72f, -48f, -39f, -47f, -5f,
-                -39f, 30f, -24f, 62f, -4f, 88f, 20f, 105f);
+                -44f, -135f, -30f, -118f, -18f, -98f, -28f, -84f,
+                -48f, -80f);
         path("Jana III Sobieskiego", 9f, RoadType.COLLECTOR,
-                -24f, 104f, 10f, 96f, 48f, 92f, 88f, 93f,
-                126f, 98f, 164f, 105f, 204f, 114f, 246f, 124f,
-                286f, 133f, 326f, 140f);
+                -58f, 112f, -24f, 104f, 10f, 96f, 48f, 92f,
+                88f, 93f, 126f, 98f, 164f, 104f, 204f, 106f,
+                246f, 107f, 260f, 106f, 286f, 112f, 326f, 120f);
         path("Stanisława Żółkiewskiego", 14f, RoadType.ARTERIAL,
-                -110f, 160f, -76f, 165f, -38f, 170f, 2f, 175f,
+                -102f, 160f, -76f, 165f, -38f, 170f, 2f, 175f,
                 44f, 180f, 88f, 184f, 132f, 186f, 178f, 186f,
                 224f, 183f, 270f, 177f, 330f, 168f);
         path("Mieszka I", 10f, RoadType.ARTERIAL,
-                330f, -164f, 331f, -130f, 333f, -96f, 335f, -60f,
-                337f, -24f, 337f, 12f, 335f, 48f, 332f, 84f,
-                330f, 120f, 330f, 168f);
+                330f, -148f, 330f, -80f, 330f, -58f, 330f, -10f,
+                330f, 38f, 330f, 90f, 330f, 120f, 330f, 168f);
         path("Jagiellońska", 8f, RoadType.COLLECTOR,
-                180f, 46f, 212f, 48f, 246f, 51f, 282f, 54f, 330f, 52f);
-        path("Józefowska", 7f, RoadType.COLLECTOR,
-                252f, -148f, 260f, -126f, 268f, -105f, 276f, -85f,
-                285f, -65f, 298f, -48f, 318f, -34f, 337f, -24f);
+                180f, 40f, 207f, 40f, 215f, 40f, 240f, 38f,
+                290f, 38f, 330f, 38f);
 
-        // --- Łączniki między głównymi ulicami, półkolisty układ północnych kwartałów ---
-        path("Łącznik północno-zachodni", 6f, RoadType.LOCAL,
-                -8f, -170f, 12f, -155f, 25f, -136f, 28f, -115f);
-        path("Pętla przy Piastowskiej I", 5.5f, RoadType.LOCAL,
-                28f, -115f, 49f, -107f, 72f, -106f, 91f, -118f,
-                92f, -136f, 82f, -151f);
-        path("Pętla przy Piastowskiej II", 5.5f, RoadType.LOCAL,
-                92f, -136f, 112f, -123f, 135f, -116f, 160f, -120f,
-                178f, -137f, 190f, -161f);
-        path("Łącznik Łokietka północ", 5.5f, RoadType.LOCAL,
-                -19f, -149f, 3f, -132f, 12f, -111f, 8f, -91f,
-                -5f, -77f);
-        path("Łącznik Łokietka środek", 5.5f, RoadType.LOCAL,
-                -39f, -103f, -19f, -94f, 3f, -93f, 22f, -101f,
-                36f, -116f);
-        path("Łącznik zachodni", 5.5f, RoadType.LOCAL,
-                -48f, -72f, -24f, -65f, -4f, -52f, 7f, -34f,
-                7f, -15f, -4f, 0f);
-        path("Dojazd zachodni I", 5.2f, RoadType.LOCAL,
-                -47f, -5f, -27f, -15f, -8f, -24f, 14f, -26f,
-                35f, -20f);
-        path("Dojazd zachodni II", 5.2f, RoadType.LOCAL,
-                -24f, 62f, -8f, 49f, 12f, 38f, 34f, 34f,
-                56f, 42f, 70f, 59f);
-        path("Dojazd południowo-zachodni", 5.2f, RoadType.LOCAL,
-                -4f, 88f, 18f, 73f, 42f, 67f, 65f, 71f,
-                82f, 88f, 88f, 93f);
-
-        // --- Główne ulice osiedlowe między długimi blokami ---
-        path("Aleja wewnętrzna A", 5.5f, RoadType.LOCAL,
-                12f, -34f, 34f, -31f, 58f, -34f, 78f, -47f,
-                98f, -53f, 119f, -51f);
-        path("Aleja wewnętrzna B", 5.5f, RoadType.LOCAL,
-                119f, -51f, 139f, -39f, 160f, -29f, 182f, -32f,
-                202f, -45f, 220f, -60f);
-        path("Aleja wewnętrzna C", 5.5f, RoadType.LOCAL,
-                34f, -31f, 30f, -8f, 44f, 11f, 66f, 19f,
-                91f, 18f, 112f, 8f, 130f, -7f);
-        path("Aleja wewnętrzna D", 5.5f, RoadType.LOCAL,
-                130f, -7f, 148f, 12f, 170f, 25f, 194f, 27f,
-                217f, 17f, 232f, -1f);
-        path("Łącznik centralny", 5.5f, RoadType.LOCAL,
-                78f, -47f, 79f, -21f, 95f, -4f, 112f, 8f);
-        path("Łącznik wschodni", 5.5f, RoadType.LOCAL,
-                220f, -60f, 243f, -45f, 260f, -25f, 278f, -8f,
-                302f, 3f, 330f, 12f);
-        path("Dojazd do targowiska", 5.2f, RoadType.LOCAL,
-                240f, -71f, 255f, -53f, 275f, -39f, 299f, -35f,
-                322f, -43f, 337f, -57f);
-        path("Droga przy parku", 5.5f, RoadType.LOCAL,
-                225f, -153f, 248f, -135f, 270f, -117f, 283f, -96f,
+        // --- Dojazdy osiedlowe: łuki i pętle odczytane z pełnego planu Michałowa ---
+        path("Pętla zachodnia", 5.8f, RoadType.LOCAL,
+                -48f, -40f, -36f, -43f, -16f, -43f, -18f, -16f,
+                5f, -21.5f, 22f, -7f, 46f, 5f, 73f, 3f, 91f, -9f,
+                91f, 0f);
+        path("Pętla południowo-zachodnia", 5.2f, RoadType.LOCAL,
+                22f, 36f, 4f, 36f, 4f, 60f, 10f, 67f,
+                70f, 68f, 70f, 88f, 119f, 88f, 155f, 99f,
+                181f, 111f, 212f, 110f, 234f, 94f, 248f, 73f,
+                252f, 88f, 260f, 106f);
+        path("Dojezd do Piastowskiej", 5.5f, RoadType.LOCAL,
+                230f, -153f, 230f, -139f, 244f, -166f, 260f, -168f, 276f, -158f);
+        path("Wschodni łącznik", 5f, RoadType.LOCAL,
+                250f, -80f, 266f, -67f, 289f, -58f, 330f, -58f,
+                330f, -10f, 330f, 38f, 330f, 90f);
+        path("Pętla północna", 5.2f, RoadType.LOCAL,
+                20f, -114f, 35f, -115f, 60f, -112f, 80f, -104f,
+                95f, -90f, 120f, -88f, 142f, -99f, 160f, -120f,
+                190f, -140f);
+        path("Pętla środkowo-wschodnia", 5.2f, RoadType.LOCAL,
+                207f, 40f, 215f, 40f, 240f, 38f, 290f, 38f, 330f, 38f);
+        path("Dojazd do targowiska", 5f, RoadType.LOCAL,
+                240f, -80f, 255f, -67f, 275f, -55f, 295f, -50f, 315f, -56f, 330f, -58f);
+        path("Dojazd do parku", 5.2f, RoadType.LOCAL,
+                230f, -139f, 248f, -124f, 266f, -108f, 280f, -92f,
                 290f, -73f, 285f, -52f);
-        path("Dojazd do Delfina", 5.5f, RoadType.LOCAL,
-                190f, -161f, 212f, -148f, 231f, -128f, 250f, -108f);
-        path("Dojazd do szkoły Piastowska", 5.2f, RoadType.LOCAL,
-                154f, -166f, 176f, -147f, 198f, -132f, 220f, -127f,
-                242f, -133f);
-        path("Wschodni łuk osiedla", 6f, RoadType.LOCAL,
-                285f, -52f, 305f, -40f, 329f, -25f, 338f, -4f,
-                339f, 22f, 330f, 52f, 326f, 87f);
-        path("Południowy łącznik", 5.5f, RoadType.LOCAL,
-                88f, 93f, 112f, 77f, 140f, 73f, 168f, 82f,
-                190f, 98f, 204f, 114f);
-        path("Łącznik Sobieskiego", 5.5f, RoadType.LOCAL,
-                126f, 98f, 127f, 75f, 144f, 58f, 168f, 52f,
-                180f, 46f);
-        path("Wewnętrzna pętla południowa", 5.5f, RoadType.LOCAL,
-                164f, 105f, 184f, 89f, 211f, 84f, 237f, 91f,
-                258f, 107f, 271f, 129f, 286f, 133f);
-        path("Dojazd wschodni południe", 5.5f, RoadType.LOCAL,
-                237f, 91f, 258f, 74f, 286f, 69f, 313f, 82f,
-                330f, 120f);
+        path("Dojazd do Delfina", 5.2f, RoadType.LOCAL,
+                190f, -161f, 212f, -148f, 230f, -139f);
+        path("Łącznik zachodni do Królewskiej", 5f, RoadType.LOCAL,
+                -48f, -40f, -28f, -27f, -8f, -15f, 12f, 1f);
+        path("Łącznik Królewska–podwórka", 5f, RoadType.LOCAL,
+                22f, 0f, 22f, 18f, 22f, 36f);
+        path("Łącznik podwórka–Sobieskiego", 5.2f, RoadType.LOCAL,
+                248f, 73f, 252f, 88f, 260f, 106f);
 
-        // --- Pętle parkingowe i dojazdy do kwartałów z fotografii osiedla ---
-        path("Pętla zachodnia A", 5f, RoadType.LOCAL,
-                -27f, -15f, -9f, -8f, 10f, -10f, 23f, -24f,
-                24f, -43f, 12f, -58f, -5f, -65f);
-        path("Pętla zachodnia B", 5f, RoadType.LOCAL,
-                35f, -20f, 52f, -9f, 71f, -5f, 89f, -13f,
-                98f, -30f, 91f, -47f, 78f, -56f);
-        path("Pętla środkowa A", 5f, RoadType.LOCAL,
-                112f, 8f, 132f, 0f, 152f, 2f, 166f, 17f,
-                162f, 36f, 145f, 49f, 130f, 48f);
-        path("Pętla środkowa B", 5f, RoadType.LOCAL,
-                170f, 25f, 190f, 14f, 210f, 16f, 225f, 32f,
-                222f, 50f, 206f, 62f, 187f, 61f);
-        path("Pętla wschodnia A", 5f, RoadType.LOCAL,
-                232f, -1f, 252f, 9f, 270f, 24f, 273f, 43f,
-                260f, 60f, 241f, 65f);
-        path("Pętla wschodnia B", 5f, RoadType.LOCAL,
-                302f, 3f, 315f, 19f, 311f, 39f, 296f, 52f,
-                278f, 51f);
-        path("Pętla północno-wschodnia", 5f, RoadType.LOCAL,
-                260f, -146f, 278f, -131f, 299f, -119f,
-                319f, -122f, 330f, -148f);
-
-        // --- Ścieżki piesze wzdłuż zieleni, do basenu, parku i targowiska ---
+        // --- Ciągi piesze: park, pływalnia, targowisko i dziedzińce ---
         path("Alejka parkowa północna", 2.2f, RoadType.FOOTWAY,
                 230f, -128f, 248f, -113f, 264f, -95f, 278f, -76f);
         path("Alejka parkowa południowa", 2.2f, RoadType.FOOTWAY,
                 266f, -117f, 279f, -102f, 292f, -86f, 302f, -69f);
         path("Alejka do targowiska", 2.2f, RoadType.FOOTWAY,
                 270f, -63f, 281f, -45f, 292f, -27f);
-        path("Alejka centralna A", 2f, RoadType.FOOTWAY,
+        path("Alejka centralna zachodnia", 2f, RoadType.FOOTWAY,
                 48f, -54f, 62f, -38f, 78f, -25f, 94f, -15f);
-        path("Alejka centralna B", 2f, RoadType.FOOTWAY,
+        path("Alejka centralna wschodnia", 2f, RoadType.FOOTWAY,
                 145f, -35f, 160f, -18f, 176f, -3f, 190f, 12f);
-        path("Alejka południowa A", 2f, RoadType.FOOTWAY,
+        path("Alejka południowa zachodnia", 2f, RoadType.FOOTWAY,
                 90f, 48f, 104f, 62f, 121f, 75f);
-        path("Alejka południowa B", 2f, RoadType.FOOTWAY,
+        path("Alejka południowa wschodnia", 2f, RoadType.FOOTWAY,
                 194f, 72f, 214f, 82f, 236f, 94f);
         path("Alejka szkolna Piastowska", 2.2f, RoadType.FOOTWAY,
                 180f, -149f, 202f, -136f, 220f, -127f);
-
-        // Ulice centrum Radomia: osobna, przybliżona kontynuacja na południe od Michałowa.
-        street("Malczewskiego", false, -154f, 690f, 930f, 10f, true);
-        street("Kilińskiego", false, -218f, 700f, 930f, 8f, false);
-        street("Wałowa", false, -112f, 735f, 930f, 8f, false);
-        street("25 Czerwca", true, 760f, -250f, -30f, 12f, true);
-        street("Reja", true, 824f, -246f, -118f, 8f, false);
-        street("Rwańska", true, 900f, -236f, -130f, 8f, false);
-        street("Rynek", true, 868f, -236f, -132f, 18f, false);
 
         // Zieleń, parkingi i bloki są rozmieszczone osobno; współrzędne dróg są nadrzędne.
         green(-5f, -34f, 34f, 46f, -7f);
