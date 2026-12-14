@@ -22,7 +22,7 @@ public class StreetRacePanel extends Panel {
         t.defaults().left().pad(4f);
         t.add(ctx.ui.text(Lang.pick(
                 "Piątek, 21:00–24:00. Start na Żółkiewskiego, trzy punkty kontrolne i meta na wschodnim końcu odcinka. Jedziesz swoim samochodem, na własnej fizyce i z aktualnym stanem technicznym. Wpisowe 25 zł, nagroda 155 zł. Zderzenia, zły tor jazdy i zużyte podzespoły zostają z tobą.",
-                "Friday, 21:00–24:00. Start on Żółkiewskiego, three checkpoints and a finish at the eastern end. You drive your own car with its actual physics and condition. Entry 25 zł, prize 155 zł. Collisions, bad lines and worn components stay with you."))
+                "Friday, 21:00–24:00. Start on Żółkiewskiego, three checkpoints and a finish at the eastern end. You drive your own car with its actual physics and condition. Entry 25 zł, prize 155 zł. Collisions, bad lines and worn components stay with you.")))
                 .width(width()).row();
         t.add(ctx.ui.line(Lang.pick("Wygrane: ", "Wins: ") + ctx.state.streetRaceWins
                 + " | " + Lang.pick("przegrane: ", "losses: ") + ctx.state.streetRaceLosses)).row();
@@ -30,6 +30,6 @@ public class StreetRacePanel extends Panel {
                 !ctx.state.streetRaceActive && StreetRaceSystem.fridayNight(ctx)
                         && StreetRaceSystem.carAtGrid(ctx) && !ctx.driving,
                 () -> StreetRaceSystem.start(ctx))).row();
-        t.add(ctx.ui.line(StreetRaceSystem.prompt(ctx)).width(width()).row();
+        t.add(ctx.ui.line(StreetRaceSystem.prompt(ctx))).width(width()).row();
     }
 }
