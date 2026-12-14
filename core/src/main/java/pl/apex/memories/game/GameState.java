@@ -28,6 +28,12 @@ public class GameState {
     public float health = 100f;
     public float mood = 60f;
     public int fame = 0;
+    /** Poziom zainteresowania policji kradzieżami gracza (0–1), zapisywany między sesjami. */
+    public float crimeSuspicion;
+    /** Łączna liczba udanych prób kradzieży. */
+    public int crimesCommitted;
+    /** Ile razy gracz został zatrzymany. */
+    public int arrests;
     public float[] skills = new float[Skill.values().length];
     public Inventory inventory = new Inventory(25f, 14);
     public Inventory storage = new Inventory(10000f, 300);
