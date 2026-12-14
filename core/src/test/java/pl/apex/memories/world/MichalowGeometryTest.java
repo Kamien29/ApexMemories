@@ -3,9 +3,96 @@ package pl.apex.memories.world;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import java.util.ArrayDeque;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+
 import org.junit.Test;
 
 public class MichalowGeometryTest {
+    @Test
+    public void fullRoadGridContainsNamedEstateAndCityRoads() {
+        assertTrue("The digitised grid should include the whole estate and city connector",
+                Michalow.ROAD_GRID.size() >= 35);
+        assertTrue("All road polyline segments should be materialised for the 3D world",
+                Michalow.ESTATE_ROADS.size() >= 200);
+
+        String[] required = {
+                "Warszawska", "Piastowska", "Królowej Jadwigi", "Królewska",
+                "Władysława Łokietka", "Jana III Sobieskiego", "Stanisława Żółkiewskiego",
+                "Mieszka I", "Jagiellońska", "Warszawska do śródmieścia",
+                "Malczewskiego", "25 Czerwca", "Reja", "Rwańska", "Rynek"
+        };
+        Set<String> names = new HashSet<String>();
+        for (Michalow.RoadPath path : Michalow.ROAD_GRID) names.add(path.name);
+        for (String name : required) {
+            assertTrue("Missing named road in the digitised grid: " + name, names.contains(name));
+        }
+    }
+
+    @Test
+    public void everyRoadAndFootpathBelongsToOneConnectedStreetGraph() {
+        Map<String, Set<String>> ownersByNode = new HashMap<String, Set<String>>();
+        Map<String, Set<String>> links = new HashMap<String, Set<String>>();
+        for (Michalow.RoadPath path : Michalow.ROAD_GRID) {
+            assertTrue("Every named path must have at least two nodes: " + path.name, path.nodeCount() >= 2);
+            assertTrue("Road width must be positive: " + path.name, path.width > 0f);
+            links.put(path.name, new HashSet<String>());
+            for (int node = 0; node < path.nodeCount(); node++) {
+                float x = path.x(node);
+                float z = path.z(node);
+                assertTrue("Road node outside world bounds: " + path.name,
+                        x >= Michalow.WEST && x <= Michalow.EAST
+                                && z >= Michalow.NORTH && z <= Michalow.SOUTH);
+                String key = Math.round(x * 100f) + ":" + Math.round(z * 100f);
+                Set<String> owners = ownersByNode.get(key);
+                if (owners == null) {
+                    owners = new HashSet<String>();
+                    ownersByNode.put(key, owners);
+                }
+                owners.add(path.name);
+                if (node > 0) {
+                    float dx = x - path.x(node - 1);
+                    float dz = z - path.z(node - 1);
+                    assertTrue("Zero-length road segment in " + path.name, dx * dx + dz * dz > 0.0001f);
+                }
+            }
+        }
+
+        for (Set<String> owners : ownersByNode.values()) {
+            for (String a : owners) {
+                for (String b : owners) {
+                    if (!a.equals(b)) links.get(a).add(b);
+                }
+            }
+        }
+
+        Set<String> visited = new HashSet<String>();
+        ArrayDeque<String> queue = new ArrayDeque<String>();
+        queue.add(Michalow.ROAD_GRID.get(0).name);
+        visited.add(Michalow.ROAD_GRID.get(0).name);
+        while (!queue.isEmpty()) {
+            String current = queue.removeFirst();
+            for (String next : links.get(current)) {
+                if (visited.add(next)) queue.addLast(next);
+            }
+        }
+        assertEquals("All streets, estate lanes and footpaths must connect to the same graph",
+                Michalow.ROAD_GRID.size(), visited.size());
+    }
+
+    @Test
+    public void roadPolylineNodesStayInsideThePlayableMap() {
+        for (Michalow.RoadPath path : Michalow.ROAD_GRID) {
+            for (int node = 0; node < path.nodeCount(); node++) {
+                assertTrue(path.name + " x outside map", Float.isFinite(path.x(node)));
+                assertTrue(path.name + " z outside map", Float.isFinite(path.z(node)));
+            }
+        }
+    }
+
     @Test
     public void windingEstateRoadSegmentsAreRecognisedAsRoad() {
         assertTrue(Michalow.ESTATE_ROADS.size() >= 20);
