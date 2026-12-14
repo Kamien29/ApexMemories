@@ -22,6 +22,13 @@ public class CarState {
     public float tank = 50f;
     public float km = 187432f;
     public boolean engineOn;
+    /** Każde skrzydło i pokrywa mają niezależny stan. */
+    public boolean[] doorsOpen = new boolean[4];
+    public float[] doorCondition = {0.82f, 0.86f, 0.78f, 0.84f};
+    public boolean hoodOpen;
+    public boolean trunkOpen;
+    /** Drobne podzespoły silnika, mocowania i zużycie, osobno od ogólnego stanu ENGINE. */
+    public EngineAssemblyState assembly = new EngineAssemblyState();
     public float temp;
     /** Zatoczka przed klatką przy Królewskiej 1 — luka zostawiona w rzędzie zaparkowanych aut. */
     public float x = 46f;
