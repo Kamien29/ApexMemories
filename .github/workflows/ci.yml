@@ -38,3 +38,11 @@ jobs:
 
       - name: Run core regression tests and build Android app
         run: gradle --no-daemon :core:test :android:assembleDebug
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ApexMemories-debug-apk
+          path: android/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
