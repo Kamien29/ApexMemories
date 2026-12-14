@@ -58,6 +58,7 @@ public class GuitarPlayPanel extends Panel implements FretboardActor.Listener {
     private Riff rec;
 
     private float lastResultSkill;
+    private int totalNotesPlayed;
 
     private final Panel backPanel;
     /** Pasek sterowania przewija się w bok; po odświeżeniu wraca na to samo miejsce. */
@@ -468,6 +469,7 @@ public class GuitarPlayPanel extends Panel implements FretboardActor.Listener {
 
     @Override
     public void onNote(int string, int fret, int type) {
+        totalNotesPlayed++;
         practice += 0.5f;
         if (recording && rec != null) {
             rec.notes.add(new Riff.Note((int) (recTime * 1000f), string, fret, type));
@@ -484,6 +486,11 @@ public class GuitarPlayPanel extends Panel implements FretboardActor.Listener {
     }
 
     // --- co klatkę ---
+
+    /** Liczba faktycznie zagranych dźwięków, używana do weryfikacji występu ulicznego. */
+    public int notesPlayed() {
+        return totalNotesPlayed;
+    }
 
     @Override
     public void update(float dt) {
