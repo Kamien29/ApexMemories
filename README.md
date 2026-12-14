@@ -34,9 +34,18 @@ LibGDX/OpenGL ES, nie z Unity.
 
 **Michałów i centrum Radomia.** Poszerzono granice świata w kierunku centrum, dodano odcinki ulic
 prowadzące do stylizowanego Rynku, osobny plac, pierzeje kamienic i ratusz. Rynek ma punkt występów
-ulicznych i jest zaznaczony na minimapie. Mapa pozostaje kompresowana i stylizowana: nie jest jeszcze
-pełnym importem GIS/OSM w skali 1:1 ani rekonstrukcją każdego budynku. Wieżowiec gracza pozostaje przy
-Królewskiej 1. Nie należy mylić go z niskim pawilonem pod adresem Królowej Jadwigi 1.
+ulicznych i jest zaznaczony na minimapie.
+
+**Przebudowa podwórek według dwóch nowych zrzutów mapy.** Wnętrza kwartałów nie są już wyłącznie
+regularną siatką prostokątów. Dodano łamane odcinki dróg dojazdowych, skośnie ustawione długie bloki,
+odrębne trawniki, alejki piesze, żywopłoty oraz parkingi z oznaczonymi stanowiskami. Te same dane
+geometrii wykorzystuje minimapa. Testy sprawdzają rozpoznawanie punktów na wewnętrznych łukach dróg i
+obróconych obrysów budynków.
+
+Mapa nadal jest skompresowana i stylizowana: nie jest jeszcze pełnym importem GIS/OSM w skali 1:1 ani
+rekonstrukcją każdego budynku. Główne osie ulic zachowują uproszczone przebiegi, a nowe łuki
+odwzorowują przede wszystkim układ podwórek widoczny na przekazanych zrzutach. Wieżowiec gracza
+pozostaje przy Królewskiej 1.
 
 **Gitara na Rynku.** Występ uruchamia istniejący interaktywny gryf. Po zagraniu można rozliczyć
 30-minutowy koncert; datki zależą od umiejętności, stanu instrumentu, liczby strun i sławy. Wzrasta
