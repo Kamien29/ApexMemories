@@ -1,0 +1,21 @@
+// Moduł core: cała logika gry w czystej Javie (bez zależności od Androida).
+plugins {
+    id 'java-library'
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_1_8
+    targetCompatibility = JavaVersion.VERSION_1_8
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+dependencies {
+    api "com.badlogicgames.gdx:gdx:$gdxVersion"
+    // Czcionki TTF z polskimi znakami (patrz assets/fonts/README.txt)
+    api "com.badlogicgames.gdx:gdx-freetype:$gdxVersion"
+    // Własne modele .glb/.gltf (opcjonalnie): odkomentuj i zrób Sync, potem wrzuć pliki do assets/models
+    // api "com.github.mgsx-dev.gdx-gltf:gltf:2.2.1"
+}

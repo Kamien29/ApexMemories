@@ -1,0 +1,982 @@
+package pl.apex.memories.world;
+
+import java.util.ArrayList;
+import java.util.Random;
+
+import com.badlogic.gdx.graphics.Camera;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g3d.Environment;
+import com.badlogic.gdx.graphics.g3d.Model;
+import com.badlogic.gdx.graphics.g3d.ModelBatch;
+import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.Vector3;
+import com.badlogic.gdx.math.collision.BoundingBox;
+
+import pl.apex.memories.economy.Money;
+import pl.apex.memories.game.GameContext;
+import pl.apex.memories.interaction.Action;
+import pl.apex.memories.localization.Lang;
+import pl.apex.memories.vehicles.CarMenuPanel;
+import pl.apex.memories.vehicles.CarState;
+import pl.apex.memories.vehicles.FuelPanel;
+
+/**
+ * Otwarty świat: osiedle Michałów w Radomiu, rok 2002, zbudowane na prawdziwym układzie ulic
+ * (dane w klasie {@link Michalow}, odczytane z planu OSM i zdjęcia lotniczego od gracza).
+ * Gracz mieszka z rodzicami na parterze WIEŻOWCA przy Królewskiej 1, przy samym skrzyżowaniu
+ * z Władysława Łokietka. Wnętrza wczytują się, gdy podejdziesz, i zwalniają, gdy odejdziesz.
+ */
+public class WorldArea extends Area {
+    /** Budynek, do którego się wchodzi: stoi przy ulicy o osi zStreet, po stronie side. */
+    private static class B {
+        final AreaId id;
+        final float x;
+        final float doorX;
+        final float zStreet;
+        final int side;
+        final float w;
+        final float h;
+        final float d;
+        final Textures.Kind wall;
+        final int tint;
+        final int signRgb;
+        final String sign;
+        final boolean shopfront;
+        final boolean fence;
+
+        B(AreaId id, float x, float zStreet, int side, float w, float h, float d, Textures.Kind wall,
+          int tint, int signRgb, String sign, boolean shopfront, boolean fence) {
+            this(id, x, x, zStreet, side, w, h, d, wall, tint, signRgb, sign, shopfront, fence);
+        }
+
+        B(AreaId id, float x, float doorX, float zStreet, int side, float w, float h, float d, Textures.Kind wall,
+          int tint, int signRgb, String sign, boolean shopfront, boolean fence) {
+            this.id = id;
+            this.x = x;
+            this.doorX = doorX;
+            this.zStreet = zStreet;
+            this.side = side;
+            this.w = w;
+            this.h = h;
+            this.d = d;
+            this.wall = wall;
+            this.tint = tint;
+            this.signRgb = signRgb;
+            this.sign = sign;
+            this.shopfront = shopfront;
+            this.fence = fence;
+        }
+
+        /** Odsunięcie elewacji od osi ulicy: szersza jezdnia, dalsza elewacja. */
+        float gap() {
+            if (zStreet == Michalow.ZOLKIEWSKIEGO_Z) {
+                return 11f;
+            }
+            if (zStreet == Michalow.JADWIGI_Z) {
+                return 9f;
+            }
+            return 7f;
+        }
+
+        /** Z elewacji z wejściem. */
+        float frontZ() {
+            return zStreet + side * gap();
+        }
+
+        /** Z tylnej ściany. */
+        float backZ() {
+            return zStreet + side * (gap() + d);
+        }
+
+        float centreZ() {
+            return zStreet + side * (gap() + d / 2f);
+        }
+    }
+
+    private static final B[] BUILDINGS = {
+            // Królewska 1 — wieżowiec, dom gracza; klatka jest z boku, nie na środku elewacji
+            new B(AreaId.HOME, 18f, 26f, Michalow.KROLEWSKA_Z, 1, 24f, 31.4f, 14f,
+                    Textures.Kind.FACADE, 0xF2E6D2, 0x6A6A74, "KROLEWSKA 1", false, false),
+            // pawilon handlowy po drugiej stronie Królewskiej — pięćdziesiąt metrów od klatki
+            new B(AreaId.SHOP_FOOD, 62f, Michalow.KROLEWSKA_Z, -1, 16f, 4.2f, 12f,
+                    Textures.Kind.BRICK, 0xE8D8C0, 0x2A7A3A, "SPOLEM", true, false),
+            new B(AreaId.KIOSK, 82f, Michalow.KROLEWSKA_Z, -1, 7f, 3.4f, 7f,
+                    Textures.Kind.PLASTER, 0xC8E0C8, 0xC02020, "KIOSK RUCHU", true, false),
+            new B(AreaId.BAR, 100f, Michalow.KROLEWSKA_Z, -1, 13f, 4.2f, 12f,
+                    Textures.Kind.BRICK, 0xE0A090, 0x8A2A2A, "BAR POD KOGUTEM", true, false),
+            // Królowej Jadwigi — sklepy specjalistyczne i Dom Kultury
+            new B(AreaId.SHOP_MUSIC, 96f, Michalow.JADWIGI_Z, -1, 11f, 4.2f, 12f,
+                    Textures.Kind.PLASTER, 0xD8B8E8, 0x6A3A8A, "ROCK-POL", true, false),
+            new B(AreaId.SHOP_ELEC, 120f, Michalow.JADWIGI_Z, -1, 11f, 4.2f, 12f,
+                    Textures.Kind.PLASTER, 0xB8D0E8, 0x2A5A9A, "RADIOTECHNIKA", true, false),
+            new B(AreaId.PAWN, 142f, Michalow.JADWIGI_Z, -1, 11f, 4.2f, 12f,
+                    Textures.Kind.PLASTER, 0xD8D0B8, 0x30304A, "LOMBARD", true, false),
+            new B(AreaId.REHEARSAL, 186f, Michalow.JADWIGI_Z, 1, 16f, 6f, 12f,
+                    Textures.Kind.PLASTER, 0xE8E0B0, 0x806020, "DOM KULTURY", false, false),
+            // Jagiellońska
+            new B(AreaId.SHOP_HARDWARE, 212f, Michalow.JAGIELLONSKA_Z, -1, 12f, 4.2f, 12f,
+                    Textures.Kind.BRICK, 0xD8C8B0, 0xB06A20, "SKLEP ZELAZNY", true, false),
+            new B(AreaId.CLUB, 252f, Michalow.JAGIELLONSKA_Z, -1, 17f, 6f, 12f,
+                    Textures.Kind.PANEL, 0x706880, 0x6A1A6A, "ROCKOWISKO", false, false),
+            // Jana III Sobieskiego
+            new B(AreaId.LUTHIER, 120f, Michalow.SOBIESKIEGO_Z, -1, 11f, 4.2f, 12f,
+                    Textures.Kind.BRICK, 0xD0B090, 0x5A3A1A, "LUTNIK", true, false),
+            new B(AreaId.WORKSHOP, 160f, Michalow.SOBIESKIEGO_Z, -1, 18f, 5.4f, 12f,
+                    Textures.Kind.PANEL, 0xD8C8B0, 0x6A4A2A, "SLUSARZ I STOLARZ", false, false),
+            // Żółkiewskiego — warsztaty, hurtownia, złom
+            new B(AreaId.SHOP_AUTO, 60f, Michalow.ZOLKIEWSKIEGO_Z, -1, 13f, 4.2f, 12f,
+                    Textures.Kind.PLASTER, 0xE8C8B8, 0xB03020, "AUTO-CZESCI MOTOR", true, false),
+            new B(AreaId.GARAGE, 100f, Michalow.ZOLKIEWSKIEGO_Z, -1, 17f, 5.4f, 12f,
+                    Textures.Kind.PANEL, 0xC8D0D8, 0x30506A, "WARSZTAT", false, false),
+            new B(AreaId.WAREHOUSE, 190f, Michalow.ZOLKIEWSKIEGO_Z, -1, 28f, 7f, 12f,
+                    Textures.Kind.PANEL, 0xB8C0B0, 0x3A5A3A, "HURTOWNIA", false, false),
+            new B(AreaId.JUNKYARD, 300f, Michalow.ZOLKIEWSKIEGO_Z, -1, 24f, 2.8f, 18f,
+                    Textures.Kind.METAL, 0xB0A890, 0x4A4A3A, "SKUP ZLOMU", false, true),
+    };
+
+    public static final float PUMP_X = 18f;
+    public static final float PUMP_Z = 132f;
+
+    private static class Chunk {
+        final B b;
+        final Group group;
+
+        Chunk(B b, Group group) {
+            this.b = b;
+            this.group = group;
+        }
+    }
+
+    private static class Traffic {
+        final Vehicle veh;
+        final BoundingBox solid = new BoundingBox();
+        final boolean horizontal;
+        /** Położenie wzdłuż ulicy. */
+        float t;
+        /** Oś ulicy (z dla poziomej, x dla pionowej). */
+        final float lane;
+        final float from;
+        final float to;
+        final int dir;
+        final float maxSpeed;
+        float speed;
+
+        Traffic(Vehicle veh, boolean horizontal, float t, float lane, float from, float to, int dir, float maxSpeed) {
+            this.veh = veh;
+            this.horizontal = horizontal;
+            this.t = t;
+            this.lane = lane;
+            this.from = from;
+            this.to = to;
+            this.dir = dir;
+            this.maxSpeed = maxSpeed;
+        }
+
+        float x() {
+            return horizontal ? t : lane;
+        }
+
+        float z() {
+            return horizontal ? lane : t;
+        }
+
+        float headingDeg() {
+            if (horizontal) {
+                return dir > 0 ? 0f : 180f;
+            }
+            return dir > 0 ? -90f : 90f;
+        }
+    }
+
+    private static class Walker {
+        final Humanoid body;
+        final BoundingBox solid = new BoundingBox();
+        float x;
+        final float z;
+        int dir;
+        final float speed;
+        final float from;
+        final float to;
+        float phase;
+
+        Walker(Humanoid body, float x, float z, int dir, float speed, float from, float to) {
+            this.body = body;
+            this.x = x;
+            this.z = z;
+            this.dir = dir;
+            this.speed = speed;
+            this.from = from;
+            this.to = to;
+        }
+    }
+
+    private final ArrayList<Chunk> chunks = new ArrayList<Chunk>();
+    private final ArrayList<Traffic> traffic = new ArrayList<Traffic>();
+    private final ArrayList<Walker> walkers = new ArrayList<Walker>();
+    private final ArrayList<Vehicle> decorCars = new ArrayList<Vehicle>();
+    private final Model[] treeModels = {
+            Models.tree(0x5A3A1E, 0x2E6A2E, 1f),
+            Models.tree(0x6A4428, 0x357A33, 1f),
+            Models.tree(0x4E3418, 0x2A5E2A, 1f),
+    };
+    private final Model lampModel = Models.streetLamp();
+    private final Vehicle playerCar;
+    private final Action carAction;
+    private final Vector3 tmpA = new Vector3();
+    private final Vector3 tmpB = new Vector3();
+    private boolean carVisible = true;
+    /** Pobocze: szary, ubity szuter — stąd przy drodze jest szaro, a trawa zaczyna się dalej. */
+    private static final Color VERGE_TINT = new Color(0.52f, 0.50f, 0.47f, 1f);
+    private float carX;
+    private float carZ;
+    private final float startX;
+    private final float startZ;
+
+    private static B find(AreaId id) {
+        for (B b : BUILDINGS) {
+            if (b.id == id) {
+                return b;
+            }
+        }
+        return null;
+    }
+
+    public static int buildingCount() {
+        return BUILDINGS.length;
+    }
+
+    /** {x, szerokość, z elewacji, głębokość} budynku o danym numerze — dla mapy. */
+    public static float[] buildingInfo(int i) {
+        B b = BUILDINGS[i];
+        return new float[]{b.x, b.w, Math.min(b.frontZ(), b.backZ()), b.d};
+    }
+
+    /**
+     * Z miejsca odsuniętego o `dist` od elewacji W STRONĘ ULICY. Sam `doorZ() − dist` wchodziłby
+     * w budynek dla budynków stojących po północnej stronie (side = −1) — tak auto z warsztatu
+     * lądowało w środku garażu.
+     */
+    public static float parkZ(AreaId id, float dist) {
+        B b = find(id);
+        return b == null ? -dist : b.frontZ() - b.side * dist;
+    }
+
+    public static AreaId buildingId(int i) {
+        return BUILDINGS[i].id;
+    }
+
+    public static float doorX(AreaId id) {
+        B b = find(id);
+        return b == null ? 0f : b.doorX;
+    }
+
+    /** Z elewacji budynku (do liczenia odległości auta). */
+    public static float doorZ(AreaId id) {
+        B b = find(id);
+        return b == null ? 0f : b.frontZ();
+    }
+
+    public static float mapWest() {
+        return Michalow.WEST;
+    }
+
+    public static float mapEast() {
+        return Michalow.EAST;
+    }
+
+    public static float mapNorth() {
+        return Michalow.NORTH;
+    }
+
+    public static float mapSouth() {
+        return Michalow.SOUTH;
+    }
+
+    private static Color rgb(int hex) {
+        return new Color((hex << 8) | 0xff);
+    }
+
+    public float startX() {
+        return startX;
+    }
+
+    public float startZ() {
+        return startZ;
+    }
+
+    public WorldArea(final GameContext ctx) {
+        terrain();
+        roads();
+        for (B b : BUILDINGS) {
+            exterior(b);
+            float z0 = Math.min(b.frontZ(), b.backZ());
+            Group g = newGroup(b.id, b.x - b.w / 2f, b.x + b.w / 2f, z0, z0 + b.d);
+            chunks.add(new Chunk(b, g));
+        }
+        estate();
+        landmarks();
+        scenery();
+        gasStation();
+
+        B home = find(AreaId.HOME);
+        setOrigin(home.x, home.centreZ(), home.side > 0);
+        Group hg = chunkOf(AreaId.HOME).group;
+        beginGroup(hg);
+        HomeBlock.build(this, ctx);
+        endGroup();
+        startX = wx(HomeBlock.START_X, HomeBlock.START_Z);
+        startZ = wz(HomeBlock.START_X, HomeBlock.START_Z);
+        setOrigin(0f, 0f, false);
+        refreshNpcs(ctx, hg);
+
+        playerCar = new Vehicle(0x8A1C1C);
+        carAction = new Action(0f, 0f, 0f, 1f, 1f, 1f,
+                c -> carVisible && !c.driving ? Lang.pick("Samochód: ", "Car: ") + c.state.car.name : null,
+                c -> c.open(new CarMenuPanel(c)));
+        addAction(carAction);
+
+        life();
+    }
+
+    private Chunk chunkOf(AreaId id) {
+        for (Chunk c : chunks) {
+            if (c.b.id == id) {
+                return c;
+            }
+        }
+        return null;
+    }
+
+    // --- teren i ulice ---
+
+    private void terrain() {
+        float cx = (Michalow.WEST + Michalow.EAST) / 2f;
+        float cz = (Michalow.NORTH + Michalow.SOUTH) / 2f;
+        float w = Michalow.EAST - Michalow.WEST + 60f;
+        float d = Michalow.SOUTH - Michalow.NORTH + 60f;
+        // wczesna jesień: przyschnięta trawa, nie prześwietlona biel
+        solidTex(cx, -0.5f, cz, w, 1f, d, Textures.get(Textures.Kind.GRASS), 9f, 9f, new Color(0.58f, 0.56f, 0.40f, 1f));
+        solid(cx, 1.5f, Michalow.SOUTH + 12f, w, 3f, 1f, 0x4A4A4A);
+        solid(cx, 1.5f, Michalow.NORTH - 12f, w, 3f, 1f, 0x4A4A4A);
+        solid(Michalow.WEST - 24f, 1.5f, cz, 1f, 3f, d, 0x4A4A4A);
+        solid(Michalow.EAST + 24f, 1.5f, cz, 1f, 3f, d, 0x4A4A4A);
+        // rzeka Mleczna za Warszawską, na zachodnim skraju
+        visualTex(Michalow.WEST - 14f, 0.02f, cz, 10f, 0.03f, d - 40f,
+                Textures.get(Textures.Kind.METAL), 6f, 6f, new Color(0.35f, 0.5f, 0.62f, 1f));
+    }
+
+    private void roads() {
+        Texture asphalt = Textures.get(Textures.Kind.ASPHALT);
+        Texture pave = Textures.get(Textures.Kind.PAVEMENT);
+        Texture verge = Textures.get(Textures.Kind.DIRT);
+        for (Michalow.Street s : Michalow.STREETS) {
+            float len = Math.abs(s.to - s.from);
+            float mid = (s.from + s.to) / 2f;
+            float y = s.main ? 0.011f : 0.013f;
+            if (s.horizontal) {
+                visualTex(mid, y, s.pos, len, 0.022f, s.width, asphalt, 4f, 4f, Color.WHITE);
+                if (!"dojazdowa".equals(s.name)) {
+                    visualTex(mid, 0.015f, s.pos - s.width / 2f - 1.8f, len, 0.03f, 3.2f, pave, 1.5f, 1.5f, Color.WHITE);
+                    visualTex(mid, 0.015f, s.pos + s.width / 2f + 1.8f, len, 0.03f, 3.2f, pave, 1.5f, 1.5f, Color.WHITE);
+                }
+                if (s.main) {
+                    for (float x = s.from + 6f; x < s.to; x += 11f) {
+                        visual(x, 0.031f, s.pos, 4f, 0.006f, 0.16f, 0xE8E8E0);
+                    }
+                }
+                // szare, ubite pobocze przy jezdni; dalej dopiero trawa
+                float vh = "dojazdowa".equals(s.name) ? s.width / 2f + 1.3f : s.width / 2f + 4.6f;
+                visualTex(mid, 0.013f, s.pos - vh, len, 0.024f, 2.6f, verge, 3f, 3f, VERGE_TINT);
+                visualTex(mid, 0.013f, s.pos + vh, len, 0.024f, 2.6f, verge, 3f, 3f, VERGE_TINT);
+            } else {
+                visualTex(s.pos, y, mid, s.width, 0.022f, len, asphalt, 4f, 4f, Color.WHITE);
+                if (!"dojazdowa".equals(s.name)) {
+                    visualTex(s.pos - s.width / 2f - 1.8f, 0.015f, mid, 3.2f, 0.03f, len, pave, 1.5f, 1.5f, Color.WHITE);
+                    visualTex(s.pos + s.width / 2f + 1.8f, 0.015f, mid, 3.2f, 0.03f, len, pave, 1.5f, 1.5f, Color.WHITE);
+                }
+                float vv = "dojazdowa".equals(s.name) ? s.width / 2f + 1.3f : s.width / 2f + 4.6f;
+                visualTex(s.pos - vv, 0.013f, mid, 2.6f, 0.024f, len, verge, 3f, 3f, VERGE_TINT);
+                visualTex(s.pos + vv, 0.013f, mid, 2.6f, 0.024f, len, verge, 3f, 3f, VERGE_TINT);
+                if (s.main) {
+                    for (float z = s.from + 6f; z < s.to; z += 11f) {
+                        visual(s.pos, 0.031f, z, 0.16f, 0.006f, 4f, 0xE8E8E0);
+                    }
+                }
+            }
+        }
+        // przejścia dla pieszych na Królewskiej i Królowej Jadwigi
+        float[] crossX = {60f, 170f, 262f};
+        for (float x : crossX) {
+            for (int i = 0; i < 8; i++) {
+                visual(x, 0.034f, Michalow.KROLEWSKA_Z - 3.5f + i, 3f, 0.006f, 0.5f, 0xF0F0F0);
+                visual(x + 80f, 0.034f, Michalow.JADWIGI_Z - 4.5f + i * 1.2f, 3.4f, 0.006f, 0.55f, 0xF0F0F0);
+            }
+        }
+        // zatoczki parkingowe przy Królewskiej i pod blokami
+        for (float x = 40f; x < 290f; x += 46f) {
+            visualTex(x, 0.014f, Michalow.KROLEWSKA_Z + 9.5f, 20f, 0.026f, 5f, asphalt, 4f, 4f, new Color(0.9f, 0.9f, 0.9f, 1f));
+            for (int i = 0; i < 4; i++) {
+                visual(x - 7.5f + i * 5f, 0.032f, Michalow.KROLEWSKA_Z + 9.5f, 0.12f, 0.006f, 4.8f, 0xD8D8C8);
+            }
+        }
+        for (float x = 180f; x < 310f; x += 30f) {
+            visualTex(x, 0.014f, Michalow.JADWIGI_Z - 10f, 22f, 0.026f, 5f, asphalt, 4f, 4f, new Color(0.9f, 0.9f, 0.9f, 1f));
+        }
+        // rondo przy Warszawskiej i Żółkiewskiego
+        visualTex(Michalow.RONDO_X, 0.016f, Michalow.RONDO_Z, 46f, 0.03f, 46f, asphalt, 4f, 4f, Color.WHITE);
+        solidTex(Michalow.RONDO_X, 0.35f, Michalow.RONDO_Z, 16f, 0.7f, 16f,
+                Textures.get(Textures.Kind.GRASS), 2f, 2f, new Color(0.60f, 0.62f, 0.42f, 1f));
+        for (int i = 0; i < 10; i++) {
+            float a = i * 36f;
+            visual(Michalow.RONDO_X + MathUtils.cosDeg(a) * 10f, 0.4f, Michalow.RONDO_Z + MathUtils.sinDeg(a) * 10f,
+                    0.5f, 0.8f, 0.5f, 0xD8D8D0);
+        }
+    }
+
+    // --- budynki, do których się wchodzi ---
+
+    private void exterior(B b) {
+        float t = 0.3f;
+        float h = b.h;
+        boolean facade = b.wall == Textures.Kind.FACADE;
+        Texture wt = Textures.get(b.wall);
+        float tu = facade ? 3f : 2f;
+        float tv = facade ? 2.8f : 2f;
+        Color tint = rgb(b.tint);
+        float zc = b.centreZ();
+        float zf = b.frontZ() + b.side * t / 2f;
+        float zb = b.backZ();
+        float x0 = b.x - b.w / 2f;
+        float x1 = b.x + b.w / 2f;
+
+        solidTex(b.x, h / 2f, zb - b.side * t / 2f, b.w, h, t, wt, tu, tv, tint);
+        solidTex(x0 + t / 2f, h / 2f, zc, t, h, b.d, wt, tu, tv, tint);
+        solidTex(x1 - t / 2f, h / 2f, zc, t, h, b.d, wt, tu, tv, tint);
+
+        float gl = b.doorX - 0.6f;
+        float gr = b.doorX + 0.6f;
+        float join = Math.min(2.8f, h);
+        Texture ft = b.shopfront ? Textures.get(Textures.Kind.SHOPFRONT) : wt;
+        float ftu = b.shopfront ? 4f : tu;
+        float ftv = b.shopfront ? 3f : tv;
+        Color ftint = b.shopfront ? Color.WHITE : tint;
+        solidTex((x0 + gl) / 2f, join / 2f, zf, gl - x0, join, t, ft, ftu, ftv, ftint);
+        solidTex((gr + x1) / 2f, join / 2f, zf, x1 - gr, join, t, ft, ftu, ftv, ftint);
+        solidTex(b.doorX, (2.15f + join) / 2f, zf, 1.2f, join - 2.15f, t, wt, tu, tv, tint);
+        if (h > join + 0.01f) {
+            solidTex(b.x, join + (h - join) / 2f, zf, b.w, h - join, t, wt, tu, tv, tint);
+        }
+        if (!b.fence) {
+            visualTex(b.x, h + 0.1f, zc, b.w + 0.3f, 0.2f, b.d + 0.3f, Textures.get(Textures.Kind.ROOF), 2f, 2f, Color.WHITE);
+        }
+        visual(b.doorX, 2.32f, b.frontZ() - b.side * 0.8f, 2.4f, 0.12f, 1.8f, 0xB8B4A8);
+        addDoor(new DoorEntity(this, b.id, b.doorX - 0.55f, zf, 1.1f, true, b.side > 0 ? -1 : 1, false, false));
+
+        if (b.signRgb != 0 && b.sign != null) {
+            Texture st = Textures.sign(b.sign, b.signRgb);
+            float sw = Math.min(b.w - 1f, 8f);
+            float sy = Math.min(h - 0.6f, 3.3f);
+            signBoard(b.doorX, sy, b.frontZ() - b.side * 0.1f, sw, 0.85f, 0.16f, st, b.side > 0 ? -1 : 1);
+            if (b.fence) {
+                visual(b.doorX - sw / 2f, 1.7f, b.frontZ(), 0.12f, 3.4f, 0.12f, 0x3A3A3A);
+                visual(b.doorX + sw / 2f, 1.7f, b.frontZ(), 0.12f, 3.4f, 0.12f, 0x3A3A3A);
+            }
+        }
+        if (b.id == AreaId.HOME) {
+            homeTowerOutside(b);
+        }
+    }
+
+    /** Wieżowiec przy Królewskiej 1: balkony na jedenastu piętrach, numer, podwórze z trzepakiem. */
+    private void homeTowerOutside(B b) {
+        float zf = b.frontZ() - b.side * 0.15f;
+        int storeys = 11;
+        for (int floor = 1; floor < storeys; floor++) {
+            float y = 0.3f + floor * 2.8f;
+            for (int i = 0; i < 4; i++) {
+                float bx = b.x - b.w / 2f + 3.5f + i * 5.6f;
+                visual(bx, y + 0.5f, zf - b.side * 0.6f, 2.8f, 0.1f, 1.2f, 0xC0BCB0);
+                visual(bx, y + 0.95f, zf - b.side * 1.2f, 2.8f, 1.0f, 0.08f, 0x9AA6AE);
+                visual(bx - 1.4f, y + 0.95f, zf - b.side * 0.6f, 0.08f, 1.0f, 1.2f, 0x9AA6AE);
+                visual(bx + 1.4f, y + 0.95f, zf - b.side * 0.6f, 0.08f, 1.0f, 1.2f, 0x9AA6AE);
+            }
+        }
+        Texture num = Textures.sign("1", 0x30304A);
+        signBoard(b.doorX + 1.6f, 2.9f, zf, 0.8f, 0.8f, 0.1f, num, b.side > 0 ? -1 : 1);
+
+        float yz = b.backZ() + b.side * 8f;
+        // trzepak
+        solid(b.x - 7f, 1.0f, yz, 0.1f, 2.0f, 0.1f, 0x6A6A6A);
+        solid(b.x - 1f, 1.0f, yz, 0.1f, 2.0f, 0.1f, 0x6A6A6A);
+        visual(b.x - 4f, 1.95f, yz, 6.2f, 0.1f, 0.1f, 0x6A6A6A);
+        visual(b.x - 4f, 1.55f, yz, 6.2f, 0.08f, 0.08f, 0x6A6A6A);
+        addAction(b.x - 4f, 1.2f, yz, 7f, 2.4f, 1.6f,
+                c -> Lang.pick("Trzepak", "Carpet-beating frame"),
+                c -> {
+                    c.state.mood = Math.min(100f, c.state.mood + 2f);
+                    c.toast(Lang.pick("Podciągasz się kilka razy na trzepaku. Jak za dzieciaka.",
+                            "You do a few pull-ups on the frame. Just like as a kid."));
+                });
+        // piaskownica i śmietnik
+        visualTex(b.x + 7f, 0.1f, yz, 4f, 0.2f, 4f, Textures.get(Textures.Kind.DIRT), 2f, 2f, new Color(1f, 0.95f, 0.7f, 1f));
+        solid(b.x + 7f, 0.16f, yz - 2.1f, 4.2f, 0.32f, 0.2f, 0x8A6A3A);
+        solid(b.x + 7f, 0.16f, yz + 2.1f, 4.2f, 0.32f, 0.2f, 0x8A6A3A);
+        solid(b.x + 13f, 0.6f, yz, 2.2f, 1.2f, 1.2f, 0x3A6A4A);
+        for (int i = 0; i < 3; i++) {
+            bench(b.x - 12f + i * 2.6f, yz - 1f);
+        }
+    }
+
+    // --- osiedle z danych Michałowa ---
+
+    private void estate() {
+        Texture fac = Textures.get(Textures.Kind.FACADE);
+        for (Michalow.Block b : Michalow.BLOCKS) {
+            float h = b.storeys * 2.8f + 0.6f;
+            solidTex(b.x, h / 2f, b.z, b.w, h, b.d, fac, 3f, 2.8f, rgb(b.tint));
+            visualTex(b.x, h + 0.12f, b.z, b.w + 0.3f, 0.24f, b.d + 0.3f, Textures.get(Textures.Kind.ROOF), 2f, 2f, Color.WHITE);
+            float zf = b.z + b.entranceSide * (b.d / 2f + 0.08f);
+            int entrances = Math.max(1, Math.round(b.w / 15f));
+            for (int e = 0; e < entrances; e++) {
+                float ex = b.x - b.w / 2f + b.w * (e + 0.5f) / entrances;
+                visual(ex, 1.05f, zf, 1.2f, 2.1f, 0.14f, 0x4A2E18);
+                visual(ex, 2.3f, zf + b.entranceSide * 0.9f, 2.4f, 0.12f, 1.8f, 0xB8B4A8);
+            }
+            if (b.detailed) {
+                int n = Math.max(2, Math.round(b.w / 5.4f));
+                for (int floor = 1; floor < b.storeys; floor++) {
+                    float y = 0.3f + floor * 2.8f;
+                    for (int i = 0; i < n; i++) {
+                        float bx = b.x - b.w / 2f + b.w * (i + 0.5f) / n;
+                        visual(bx, y + 0.5f, zf + b.entranceSide * 0.6f, 2.4f, 0.1f, 1.2f, 0xC0BCB0);
+                        visual(bx, y + 0.95f, zf + b.entranceSide * 1.2f, 2.4f, 1.0f, 0.08f, 0x9AA6AE);
+                    }
+                }
+            }
+            if (b.number != null) {
+                Texture num = Textures.sign(b.number, 0x30304A);
+                signBoard(b.x - b.w / 2f + 1.8f, 3.1f, zf + b.entranceSide * 0.1f, 1.3f, 0.8f, 0.1f,
+                        num, b.entranceSide > 0 ? 1 : -1);
+            }
+            visual(b.x + b.w * 0.3f, h + 0.5f, b.z, 0.8f, 0.1f, 0.8f, 0xD8D8D0);
+        }
+    }
+
+    // --- park, kościół, szkoły, kotłownia, garaże ---
+
+    private void landmarks() {
+        // Park Michałów ze stawem i alejkami, na północ od Królowej Jadwigi
+        visualTex(Michalow.PARK_X, 0.02f, Michalow.PARK_Z, 64f, 0.03f, 46f,
+                Textures.get(Textures.Kind.GRASS), 3f, 3f, new Color(0.56f, 0.60f, 0.40f, 1f));
+        visualTex(Michalow.PARK_X + 12f, 0.03f, Michalow.PARK_Z + 6f, 20f, 0.04f, 12f,
+                Textures.get(Textures.Kind.METAL), 4f, 4f, new Color(0.30f, 0.46f, 0.60f, 1f));
+        visualTex(Michalow.PARK_X, 0.028f, Michalow.PARK_Z - 14f, 60f, 0.035f, 2.4f,
+                Textures.get(Textures.Kind.PAVEMENT), 1.5f, 1.5f, new Color(0.92f, 0.9f, 0.84f, 1f));
+        for (int i = 0; i < 12; i++) {
+            float a = i * 30f;
+            tree(Michalow.PARK_X + MathUtils.cosDeg(a) * (14f + (i % 3) * 8f),
+                    Michalow.PARK_Z + MathUtils.sinDeg(a) * (12f + (i % 4) * 4f), 1.0f + (i % 3) * 0.12f);
+        }
+        for (int i = 0; i < 4; i++) {
+            bench(Michalow.PARK_X - 22f + i * 14f, Michalow.PARK_Z - 16f);
+        }
+        signBoard(Michalow.PARK_X - 24f, 2.6f, Michalow.PARK_Z - 22f, 6f, 0.8f, 0.16f,
+                Textures.sign("PARK MICHALOW", 0x1E5A2A), 1);
+
+        // kościół parafialny między Królowej Jadwigi a Królewską
+        solidTex(Michalow.KOSCIOL_X, 7f, Michalow.KOSCIOL_Z, 24f, 14f, 30f,
+                Textures.get(Textures.Kind.PLASTER), 2.5f, 2.5f, new Color(0.93f, 0.89f, 0.80f, 1f));
+        solidTex(Michalow.KOSCIOL_X - 9f, 15f, Michalow.KOSCIOL_Z - 12f, 8f, 30f, 8f,
+                Textures.get(Textures.Kind.PLASTER), 2.5f, 2.5f, new Color(0.93f, 0.89f, 0.80f, 1f));
+        visual(Michalow.KOSCIOL_X - 9f, 31f, Michalow.KOSCIOL_Z - 12f, 1.2f, 3f, 1.2f, 0xC8B870);
+        visual(Michalow.KOSCIOL_X - 9f, 33f, Michalow.KOSCIOL_Z - 12f, 0.9f, 0.18f, 0.18f, 0xC8B870);
+        visualTex(Michalow.KOSCIOL_X, 14.2f, Michalow.KOSCIOL_Z, 24.4f, 0.3f, 30.4f,
+                Textures.get(Textures.Kind.ROOF), 2f, 2f, Color.WHITE);
+
+        // PSP nr 3 im. Jana Długosza — na południe od zakrętu Królewskiej
+        solidTex(236f, 5f, 70f, 60f, 10f, 18f, Textures.get(Textures.Kind.PANEL), 2.5f, 2.5f,
+                new Color(0.90f, 0.86f, 0.72f, 1f));
+        visualTex(236f, 10.2f, 70f, 60.4f, 0.26f, 18.4f, Textures.get(Textures.Kind.ROOF), 2f, 2f, Color.WHITE);
+        signBoard(236f, 6.2f, 60.8f, 12f, 1f, 0.2f, Textures.sign("PSP NR 3 IM. JANA DLUGOSZA", 0x2A4A8A), -1);
+        boisko(236f, 90f);
+
+        // PSP nr 30 im. Królowej Jadwigi — na północy
+        solidTex(180f, 5f, -121f, 60f, 10f, 18f, Textures.get(Textures.Kind.PANEL), 2.5f, 2.5f,
+                new Color(0.90f, 0.88f, 0.76f, 1f));
+        visualTex(180f, 10.2f, -121f, 60.4f, 0.26f, 18.4f, Textures.get(Textures.Kind.ROOF), 2f, 2f, Color.WHITE);
+        signBoard(180f, 6.2f, -111.8f, 12f, 1f, 0.2f, Textures.sign("PSP NR 30 IM. KROLOWEJ JADWIGI", 0x2A4A8A), 1);
+
+        // kotłownia osiedlowa z kominem
+        solidTex(40f, 4f, 118f, 18f, 8f, 12f, Textures.get(Textures.Kind.BRICK), 2f, 2f,
+                new Color(0.84f, 0.76f, 0.68f, 1f));
+        for (int i = 0; i < 6; i++) {
+            solidTex(46f, 8f + i * 5f, 121f, 2.4f - i * 0.12f, 5f, 2.4f - i * 0.12f,
+                    Textures.get(Textures.Kind.BRICK), 1f, 1f, new Color(0.8f, 0.5f, 0.4f, 1f));
+        }
+        // blaszane garaże przy uliczce dojazdowej za blokami
+        for (int i = 0; i < 12; i++) {
+            float gx = 36f + i * 3.4f;
+            solidTex(gx, 1.3f, Michalow.DOJAZD_Z + 6.5f, 3.2f, 2.6f, 5.4f, Textures.get(Textures.Kind.METAL), 1.2f, 1.2f,
+                    new Color(0.6f + (i % 4) * 0.09f, 0.66f, 0.62f, 1f));
+            visual(gx, 1.2f, Michalow.DOJAZD_Z + 3.75f, 2.8f, 2.2f, 0.06f, 0x6A6A60);
+        }
+        // plac zabaw między blokami przy Królewskiej
+        float px = 170f;
+        float pz = 40f;
+        solid(px, 0.6f, pz, 3.2f, 0.16f, 3.2f, 0xC8B070);
+        solid(px + 2.6f, 1.0f, pz, 0.12f, 2.0f, 0.12f, 0xB04040);
+        solid(px - 2.6f, 1.0f, pz, 0.12f, 2.0f, 0.12f, 0xB04040);
+        visual(px, 2.0f, pz, 5.4f, 0.12f, 0.12f, 0xB04040);
+        visual(px - 1f, 1.3f, pz, 0.5f, 0.08f, 0.9f, 0x6A4A2A);
+        visual(px + 1f, 1.3f, pz, 0.5f, 0.08f, 0.9f, 0x6A4A2A);
+        visualTex(px, 0.04f, pz + 5f, 8f, 0.02f, 6f, Textures.get(Textures.Kind.DIRT), 2f, 2f,
+                new Color(1f, 0.95f, 0.72f, 1f));
+    }
+
+    private void boisko(float x, float z) {
+        visualTex(x, 0.02f, z, 32f, 0.03f, 18f, Textures.get(Textures.Kind.ASPHALT), 4f, 4f,
+                new Color(0.84f, 0.84f, 0.9f, 1f));
+        visual(x - 14f, 1.6f, z, 0.14f, 3.2f, 0.14f, 0xE8E8E8);
+        visual(x + 14f, 1.6f, z, 0.14f, 3.2f, 0.14f, 0xE8E8E8);
+        visual(x - 14f, 3.2f, z, 0.14f, 0.14f, 3.6f, 0xE8E8E8);
+        visual(x + 14f, 3.2f, z, 0.14f, 0.14f, 3.6f, 0xE8E8E8);
+    }
+
+    // --- zieleń, latarnie, auta ---
+
+    /** Drzewo ze wspólnego modelu: korona z kul, pień z walca. */
+    private void tree(float x, float z, float scale) {
+        int v = Math.abs((int) (x * 7f + z * 13f)) % treeModels.length;
+        addDecor(treeModels[v], x, 0f, z, (x * 37f) % 360f, scale, 5.2f * scale, 6.2f * scale);
+        shadow(x, z, 3.2f * scale, 3.2f * scale, 0.3f);
+        collide(x, 1.2f * scale, z, 0.5f, 2.4f * scale, 0.5f);
+    }
+
+    private void bench(float x, float z) {
+        solid(x, 0.45f, z, 1.8f, 0.1f, 0.5f, 0x6A4A2A);
+        solid(x, 0.75f, z - 0.22f, 1.8f, 0.5f, 0.08f, 0x6A4A2A);
+        solid(x - 0.8f, 0.22f, z, 0.1f, 0.45f, 0.5f, 0x4A4A4A);
+        solid(x + 0.8f, 0.22f, z, 0.1f, 0.45f, 0.5f, 0x4A4A4A);
+    }
+
+    private void lamp(float x, float z, float yaw) {
+        addDecor(lampModel, x, 0f, z, yaw, 1f, 2.6f, 6.4f);
+        collide(x, 3.1f, z, 0.3f, 6.2f, 0.3f);
+    }
+
+    /** Pudła już postawionych aut — żeby nie wstawić drugiego w to samo miejsce. */
+    private final ArrayList<float[]> parkedBoxes = new ArrayList<float[]>();
+
+    /**
+     * Stawia zaparkowane auto, ale tylko gdy miejsce jest wolne: poza budynkiem, poza blokiem
+     * i poza innym autem. Zwraca false, gdy miejsce odpada — wcześniej auta wjeżdżały w elewacje
+     * sklepów przy Królowej Jadwigi i stały jedno w drugim na uliczce dojazdowej.
+     */
+    private boolean parkedCar(float x, float z, int color, int dir) {
+        float hx = 2.15f;
+        float hz = 0.9f;
+        if (nearBuilding(x, z, 1.2f) || Michalow.onBlock(x, z, 1.2f)) {
+            return false;
+        }
+        for (float[] p : parkedBoxes) {
+            if (Math.abs(x - p[0]) < hx + p[2] && Math.abs(z - p[1]) < hz + p[3]) {
+                return false;
+            }
+        }
+        parkedBoxes.add(new float[]{x, z, hx, hz});
+        Vehicle v = new Vehicle(color);
+        v.place(x, z, dir > 0 ? 0f : 180f);
+        decorCars.add(v);
+        collide(x, 0.75f, z, 4.3f, 1.5f, 1.8f);
+        return true;
+    }
+
+    private boolean nearBuilding(float x, float z, float margin) {
+        for (B b : BUILDINGS) {
+            float z0 = Math.min(b.frontZ(), b.backZ());
+            float z1 = Math.max(b.frontZ(), b.backZ());
+            if (x > b.x - b.w / 2f - margin && x < b.x + b.w / 2f + margin && z > z0 - margin && z < z1 + margin) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void scenery() {
+        Random r = new Random(2002);
+        // drzewa wzdłuż Królewskiej i Królowej Jadwigi
+        for (float x = 8f; x < Michalow.KROLEWSKA_BEND_X; x += 11f) {
+            for (int side = -1; side <= 1; side += 2) {
+                float tx = x + r.nextFloat() * 3f;
+                float tz = Michalow.KROLEWSKA_Z + side * 6.4f;
+                if (!Michalow.onStreet(tx, tz, 1.5f) && !Michalow.onBlock(tx, tz, 3f) && !nearBuilding(tx, tz, 4f)) {
+                    tree(tx, tz, 0.78f + r.nextFloat() * 0.35f);
+                }
+            }
+        }
+        for (float x = -30f; x < 320f; x += 14f) {
+            float tz = Michalow.JADWIGI_Z + 8.4f;
+            if (!Michalow.onBlock(x, tz, 3f) && !nearBuilding(x, tz, 5f)) {
+                tree(x + r.nextFloat() * 3f, tz, 0.85f + r.nextFloat() * 0.4f);
+            }
+        }
+        // zieleń między blokami
+        for (int i = 0; i < 110; i++) {
+            float x = Michalow.WEST + r.nextFloat() * (Michalow.EAST - Michalow.WEST);
+            float z = Michalow.NORTH + r.nextFloat() * (Michalow.SOUTH - Michalow.NORTH);
+            if (!Michalow.onStreet(x, z, 5f) && !Michalow.onBlock(x, z, 5f) && !nearBuilding(x, z, 6f)
+                    && !inPark(x, z)) {
+                tree(x, z, 0.78f + r.nextFloat() * 0.5f);
+            }
+        }
+        // latarnie
+        for (float x = 8f; x < Michalow.KROLEWSKA_BEND_X; x += 26f) {
+            lamp(x, Michalow.KROLEWSKA_Z + 5.4f, 180f);
+        }
+        for (float x = -30f; x < 325f; x += 28f) {
+            lamp(x, Michalow.JADWIGI_Z + 6.4f, 180f);
+            lamp(x + 14f, Michalow.JADWIGI_Z - 6.4f, 0f);
+        }
+        for (float x = -40f; x < 355f; x += 30f) {
+            lamp(x, Michalow.ZOLKIEWSKIEGO_Z - 8.8f, 0f);
+        }
+        // ławki i kosze pod blokami przy Królewskiej
+        for (float x = 36f; x < 185f; x += 26f) {
+            bench(x, Michalow.KROLEWSKA_Z + 6.2f);
+            solid(x + 2.4f, 0.3f, Michalow.KROLEWSKA_Z + 6.2f, 0.5f, 0.6f, 0.5f, 0x3A5A3A);
+        }
+        // zaparkowane auta w zatoczkach
+        int[] colors = {0xB8B8B8, 0x3A5A8A, 0x6A8A4A, 0xA08040, 0x2A2A2A, 0x8A3A3A, 0xD8D0B0, 0x5A6A7A};
+        int k = 0;
+        for (float x = 34f; x < 186f; x += 11.5f) {
+            if (Math.abs(x - 46f) < 6f) {
+                continue;
+            }
+            parkedCar(x, Michalow.KROLEWSKA_Z + 9.6f, colors[k % colors.length], 1);
+            k++;
+        }
+        for (float x = 88f; x < 160f; x += 11.5f) {
+            parkedCar(x, Michalow.JADWIGI_Z - 6.5f, colors[(k++) % colors.length], -1);
+        }
+        for (int i = 0; i < 8; i++) {
+            parkedCar(38f + i * 5.6f, Michalow.DOJAZD_Z + 1.8f, colors[(k++) % colors.length], -1);
+        }
+        // przystanek autobusowy przy Królowej Jadwigi i budka telefoniczna
+        float bx = 70f;
+        float bz = Michalow.JADWIGI_Z + 7.6f;
+        solid(bx, 1.2f, bz, 3.4f, 0.1f, 1.5f, 0x4A6A8A);
+        visual(bx, 0.95f, bz + 0.7f, 3.4f, 1.9f, 0.06f, 0xB0C8D8);
+        solid(bx - 1.7f, 1.15f, bz, 0.09f, 2.3f, 0.09f, 0x303030);
+        solid(bx + 1.7f, 1.15f, bz, 0.09f, 2.3f, 0.09f, 0x303030);
+        bench(bx, bz - 0.4f);
+        visual(bx - 3.4f, 1.3f, bz - 0.2f, 0.1f, 2.6f, 0.1f, 0x6A6A6A);
+        visual(bx - 3.4f, 2.3f, bz - 0.2f, 0.8f, 0.5f, 0.1f, 0xD8C020);
+        solid(bx - 7f, 1.1f, bz - 0.2f, 1.0f, 2.2f, 1.0f, 0x2A4A8A);
+        visual(bx - 7f, 1.35f, bz - 0.7f, 0.8f, 1.4f, 0.04f, 0xA8C8D8);
+        addAction(bx - 7f, 1.1f, bz - 0.2f, 1.8f, 2.4f, 1.8f,
+                c -> Lang.pick("Budka telefoniczna (na kartę)", "Phone box (card)"),
+                c -> c.toast(Lang.pick("Masz komórkę w kieszeni — budka nie jest ci potrzebna.",
+                        "You have a mobile in your pocket — you do not need the box.")));
+        // kałuże na jezdni
+        for (int i = 0; i < 14; i++) {
+            float x = Michalow.WEST + r.nextFloat() * (Michalow.EAST - Michalow.WEST);
+            float z = r.nextBoolean() ? Michalow.KROLEWSKA_Z : Michalow.JADWIGI_Z;
+            visual(x, 0.028f, z + (r.nextFloat() - 0.5f) * 6f, 1.5f + r.nextFloat() * 2.5f, 0.004f,
+                    1f + r.nextFloat() * 1.6f, 0x2A3038);
+        }
+    }
+
+    private boolean inPark(float x, float z) {
+        return Math.abs(x - Michalow.PARK_X) < 34f && Math.abs(z - Michalow.PARK_Z) < 26f;
+    }
+
+    private void gasStation() {
+        visual(PUMP_X, 4.3f, PUMP_Z + 4f, 15f, 0.35f, 9f, 0xD04030);
+        visual(PUMP_X, 4.1f, PUMP_Z - 0.4f, 15f, 0.4f, 0.12f, 0xF0F0F0);
+        solid(PUMP_X - 6.5f, 2.1f, PUMP_Z + 7f, 0.42f, 4.2f, 0.42f, 0xC8C8C8);
+        solid(PUMP_X + 6.5f, 2.1f, PUMP_Z + 7f, 0.42f, 4.2f, 0.42f, 0xC8C8C8);
+        solid(PUMP_X - 3.5f, 0.8f, PUMP_Z, 0.65f, 1.65f, 0.55f, 0xE8E8E8);
+        solid(PUMP_X + 3.5f, 0.8f, PUMP_Z, 0.65f, 1.65f, 0.55f, 0xE8E8E8);
+        visualTex(PUMP_X, 0.04f, PUMP_Z + 4f, 15f, 0.02f, 9f, Textures.get(Textures.Kind.CONCRETE), 2f, 2f, Color.WHITE);
+        solidTex(PUMP_X + 9f, 1.5f, PUMP_Z + 9f, 5f, 3f, 5f, Textures.get(Textures.Kind.BRICK), 2f, 2f,
+                new Color(0.9f, 0.85f, 0.8f, 1f));
+        Texture sign = Textures.sign("CPN", 0x1A5A2A);
+        signBoard(PUMP_X, 5.4f, PUMP_Z - 0.6f, 5f, 1.1f, 0.2f, sign, -1);
+        addAction(PUMP_X, 0.9f, PUMP_Z, 11f, 1.9f, 2f,
+                c -> Lang.pick("Dystrybutor: tankuj (Pb95 ", "Fuel pump (Pb95 ") + Money.fmt(Money.FUEL_PER_LITRE) + "/l)",
+                c -> c.open(new FuelPanel(c)));
+    }
+
+    // --- ruch i przechodnie ---
+
+    private void life() {
+        int[] colors = {0x3A5A8A, 0xB8B8B8, 0x6A8A4A, 0xA08040, 0x8A3A3A, 0x5A6A7A, 0x9A9AA0, 0x404848};
+        // Królowej Jadwigi
+        addTraffic(colors[0], true, -20f, Michalow.JADWIGI_Z + 2.4f, Michalow.WEST, Michalow.EAST, 1, 9f);
+        addTraffic(colors[1], true, 220f, Michalow.JADWIGI_Z + 2.4f, Michalow.WEST, Michalow.EAST, 1, 7.5f);
+        addTraffic(colors[2], true, 400f, Michalow.JADWIGI_Z - 2.4f, Michalow.WEST, Michalow.EAST, -1, 8.5f);
+        // Żółkiewskiego
+        addTraffic(colors[3], true, 60f, Michalow.ZOLKIEWSKIEGO_Z + 3.6f, Michalow.WEST, Michalow.EAST, 1, 12f);
+        addTraffic(colors[4], true, 380f, Michalow.ZOLKIEWSKIEGO_Z - 3.6f, Michalow.WEST, Michalow.EAST, -1, 11f);
+        // Królewska i Mieszka I
+        addTraffic(colors[5], true, 120f, Michalow.KROLEWSKA_Z + 1.8f, 0f, Michalow.KROLEWSKA_BEND_X, 1, 6f);
+        addTraffic(colors[6], false, -60f, Michalow.MIESZKA_X - 2.4f, Michalow.NORTH, Michalow.SOUTH, 1, 9f);
+        addTraffic(colors[7], false, 120f, Michalow.MIESZKA_X + 2.4f, Michalow.NORTH, Michalow.SOUTH, -1, 8f);
+
+        int[] shirts = {0xB04040, 0x4070B0, 0x40A060, 0xC0A040, 0x8060A0, 0xA06040, 0x606080, 0x904060, 0x50708A, 0xA87050};
+        float[][] routes = {
+                {20f, Michalow.KROLEWSKA_Z + 5.6f, 0f, 300f},
+                {140f, Michalow.KROLEWSKA_Z + 5.6f, 0f, 300f},
+                {90f, Michalow.KROLEWSKA_Z - 5.6f, 0f, 300f},
+                {230f, Michalow.KROLEWSKA_Z - 5.6f, 0f, 300f},
+                {60f, Michalow.JADWIGI_Z + 7.2f, -40f, 540f},
+                {200f, Michalow.JADWIGI_Z + 7.2f, -40f, 540f},
+                {320f, Michalow.JADWIGI_Z - 7.2f, -40f, 540f},
+                {440f, Michalow.JADWIGI_Z - 7.2f, -40f, 540f},
+                {180f, Michalow.SOBIESKIEGO_Z - 5.6f, 120f, 540f},
+                {380f, Michalow.JAGIELLONSKA_Z + 5.6f, 300f, 520f},
+        };
+        for (int i = 0; i < routes.length; i++) {
+            Walker w = new Walker(new Humanoid(shirts[i]), routes[i][0], routes[i][1],
+                    i % 3 == 0 ? -1 : 1, 1.05f + (i % 3) * 0.22f, routes[i][2], routes[i][3]);
+            w.solid.set(new Vector3(w.x - 0.3f, 0f, w.z - 0.3f), new Vector3(w.x + 0.3f, 1.8f, w.z + 0.3f));
+            collision.addSolid(w.solid);
+            walkers.add(w);
+        }
+    }
+
+    private void addTraffic(int color, boolean horizontal, float t, float lane, float from, float to, int dir, float speed) {
+        Traffic tr = new Traffic(new Vehicle(color), horizontal, t, lane, from, to, dir, speed);
+        tr.solid.set(new Vector3(tr.x() - 2.15f, 0f, tr.z() - 0.9f), new Vector3(tr.x() + 2.15f, 1.5f, tr.z() + 0.9f));
+        collision.addSolid(tr.solid);
+        traffic.add(tr);
+    }
+
+    @Override
+    protected void updateExtra(GameContext c, float dt) {
+        CarState car = c.state.car;
+        // siedząc w środku nie rysujemy karoserii: kamera jest w jej wnętrzu i zasłaniała cały obraz
+        carVisible = car.mechanicReadyDay < 0 && !c.driving;
+        carX = car.x;
+        carZ = car.z;
+        float deg = car.heading * MathUtils.radiansToDegrees;
+        playerCar.place(car.x, car.z, deg);
+        float hx = Math.abs(MathUtils.cos(car.heading)) * 2.15f + Math.abs(MathUtils.sin(car.heading)) * 0.85f + 0.6f;
+        float hz = Math.abs(MathUtils.sin(car.heading)) * 2.15f + Math.abs(MathUtils.cos(car.heading)) * 0.85f + 0.6f;
+        carAction.setBox(car.x, 0.9f, car.z, hx * 2f, 1.8f, hz * 2f);
+
+        stream(c);
+
+        boolean night = c.state.hour() >= 22 || c.state.hour() < 6;
+        for (Traffic tr : traffic) {
+            boolean blocked = false;
+            if (carVisible) {
+                float dLane = tr.horizontal ? Math.abs(car.z - tr.lane) : Math.abs(car.x - tr.lane);
+                if (dLane < 2.2f) {
+                    float gap = ((tr.horizontal ? car.x : car.z) - tr.t) * tr.dir;
+                    blocked = gap > 0f && gap < 16f;
+                }
+            }
+            for (Traffic o : traffic) {
+                if (o != tr && o.dir == tr.dir && o.horizontal == tr.horizontal && Math.abs(o.lane - tr.lane) < 1f) {
+                    float gap = (o.t - tr.t) * tr.dir;
+                    if (gap > 0f && gap < 12f) {
+                        blocked = true;
+                    }
+                }
+            }
+            float target = blocked ? 0f : tr.maxSpeed * (night ? 0.7f : 1f);
+            tr.speed += MathUtils.clamp(target - tr.speed, -8f * dt, 2.8f * dt);
+            tr.t += tr.dir * tr.speed * dt;
+            if (tr.t > tr.to + 8f) {
+                tr.t = tr.from - 8f;
+            } else if (tr.t < tr.from - 8f) {
+                tr.t = tr.to + 8f;
+            }
+            tr.veh.place(tr.x(), tr.z(), tr.headingDeg());
+            tr.solid.set(tmpA.set(tr.x() - 2.2f, 0f, tr.z() - 1.0f), tmpB.set(tr.x() + 2.2f, 1.5f, tr.z() + 1.0f));
+        }
+        for (Walker w : walkers) {
+            w.x += w.dir * w.speed * dt;
+            w.phase += dt * w.speed * 4.5f;
+            if (w.x > w.to) {
+                w.dir = -1;
+            } else if (w.x < w.from) {
+                w.dir = 1;
+            }
+            w.body.setWalk(w.phase);
+            w.body.place(w.x, w.z, w.dir > 0 ? 90f : -90f, Math.abs(MathUtils.sin(w.phase * 2f)) * 0.022f);
+            w.solid.set(tmpA.set(w.x - 0.3f, 0f, w.z - 0.3f), tmpB.set(w.x + 0.3f, 1.8f, w.z + 0.3f));
+        }
+    }
+
+    /** Wczytuje wnętrza w pobliżu i zwalnia odległe (jedna zmiana na klatkę). */
+    private void stream(GameContext c) {
+        float fx = c.focusX();
+        float fz = c.focusZ();
+        for (Chunk ch : chunks) {
+            if (ch.b.id == AreaId.HOME) {
+                continue;
+            }
+            float dist = ch.group.distanceTo(fx, fz);
+            if (!ch.group.loaded && dist < 55f) {
+                B b = ch.b;
+                setOrigin(b.x, b.centreZ(), b.side > 0);
+                beginGroup(ch.group);
+                InteriorAreas.fill(this, b.id, b.w - 0.6f, b.d - 0.6f, 0f, c);
+                endGroup();
+                setOrigin(0f, 0f, false);
+                refreshNpcs(c, ch.group);
+                return;
+            }
+            if (ch.group.loaded && dist > 100f && !ch.group.contains(fx, fz)
+                    && !holdsHeldIn(ch.group, c.interaction.getHeld())) {
+                unloadGroup(ch.group, c.interaction.getHeld());
+                return;
+            }
+        }
+    }
+
+    @Override
+    protected void renderExtra(ModelBatch mb, Environment env, Camera cam) {
+        float far2 = (cam.far + 20f) * (cam.far + 20f);
+        if (carVisible && cam.position.dst2(tmpA.set(carX, 0.8f, carZ)) < far2) {
+            playerCar.render(mb, env, cam);
+        }
+        for (Vehicle v : decorCars) {
+            if (v.inRange(cam, far2)) {
+                v.render(mb, env, cam);
+            }
+        }
+        for (Traffic tr : traffic) {
+            if (cam.position.dst2(tmpB.set(tr.x(), 0.8f, tr.z())) < far2) {
+                tr.veh.render(mb, env, cam);
+            }
+        }
+        for (Walker w : walkers) {
+            if (cam.position.dst2(tmpB.set(w.x, 0.9f, w.z)) < far2) {
+                w.body.render(mb, env);
+            }
+        }
+    }
+
+    @Override
+    public void dispose() {
+        super.dispose();
+        playerCar.dispose();
+        for (Vehicle v : decorCars) {
+            v.dispose();
+        }
+        for (Traffic tr : traffic) {
+            tr.veh.dispose();
+        }
+        for (Walker w : walkers) {
+            w.body.dispose();
+        }
+        for (Model m : treeModels) {
+            m.dispose();
+        }
+        lampModel.dispose();
+    }
+}

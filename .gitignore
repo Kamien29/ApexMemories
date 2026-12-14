@@ -1,0 +1,26 @@
+# lab: media fora do git — gerido pelo runner
+*.[gG][iI][fF]
+*.[gG][lL][bB]
+*.[gG][lL][tT][fF]
+*.[jJ][pP][eE][gG]
+*.[jJ][pP][gG]
+*.[mM]4[aA]
+*.[mM][oO][vV]
+*.[mM][pP]3
+*.[mM][pP]4
+*.[oO][gG][gG]
+*.[pP][dD][fF]
+*.[pP][nN][gG]
+*.[sS][tT][lL]
+*.[wW][aA][vV]
+*.[wW][eE][bB][mM]
+*.[wW][eE][bB][pP]
+# lab: fim
+
+# Android / Gradle
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+android/libs/

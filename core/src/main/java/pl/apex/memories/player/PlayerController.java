@@ -1,0 +1,151 @@
+package pl.apex.memories.player;
+
+import com.badlogic.gdx.graphics.PerspectiveCamera;
+import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.Vector3;
+import com.badlogic.gdx.math.collision.BoundingBox;
+
+import pl.apex.memories.physics.CollisionWorld;
+
+/** Postać gracza w widoku z pierwszej osoby: ruch, grawitacja, kolizje i kamera. */
+public class PlayerController {
+    public static final float RADIUS = 0.28f;
+    public static final float HEIGHT = 1.75f;
+    public static final float EYE_HEIGHT = 1.62f;
+    public static final float WALK_SPEED = 3.0f;
+    public static final float GRAVITY = 9.81f;
+    public static final float LOOK_SENSITIVITY = 0.15f;
+    private static final float EPS = 0.0005f;
+
+    private CollisionWorld world;
+    private final PerspectiveCamera camera;
+    private final Vector3 position = new Vector3();
+    private final BoundingBox box = new BoundingBox();
+    private final Vector3 tmpMin = new Vector3();
+    private final Vector3 tmpMax = new Vector3();
+    private final Vector3 forward = new Vector3();
+    private final Vector3 right = new Vector3();
+    private final Vector3 move = new Vector3();
+
+    private float yaw;
+    private float pitch;
+    private float velocityY;
+    private float bobPhase;
+    private float bobAmp;
+    private float lastSin;
+    private boolean stepped;
+
+    public PlayerController(CollisionWorld world, float x, float z, float startYaw) {
+        this.world = world;
+        this.position.set(x, 0f, z);
+        this.yaw = startYaw;
+        this.camera = new PerspectiveCamera(67f, 1280f, 720f);
+        this.camera.near = 0.05f;
+        this.camera.far = 60f;
+        updateCamera();
+    }
+
+    public PerspectiveCamera getCamera() {
+        return camera;
+    }
+
+    public Vector3 getPosition() {
+        return position;
+    }
+
+    public void setWorld(CollisionWorld world) {
+        this.world = world;
+    }
+
+    public void teleport(float x, float z, float yawDeg) {
+        position.set(x, 0.01f, z);
+        yaw = yawDeg;
+        pitch = 0f;
+        velocityY = 0f;
+        updateCamera();
+    }
+
+    /** Czy od ostatniego pytania był krok (do dźwięku kroków). */
+    public boolean consumeStep() {
+        boolean s = stepped;
+        stepped = false;
+        return s;
+    }
+
+    public void setFar(float far) {
+        camera.far = far;
+    }
+
+    public void resize(int width, int height) {
+        camera.viewportWidth = width;
+        camera.viewportHeight = height;
+        camera.update();
+    }
+
+    /** Kamera z zewnętrznego położenia (np. z fotela kierowcy); direction = kierunek patrzenia. */
+    public void setExternalCamera(Vector3 eye, Vector3 direction) {
+        camera.position.set(eye);
+        camera.direction.set(direction).nor();
+        camera.up.set(0f, 1f, 0f);
+        camera.update();
+    }
+
+    public void update(float dt, float stickX, float stickY, float lookDx, float lookDy, float speedFactor) {
+        yaw -= lookDx * LOOK_SENSITIVITY;
+        pitch = MathUtils.clamp(pitch - lookDy * LOOK_SENSITIVITY, -85f, 85f);
+
+        forward.set(0f, 0f, -1f).rotate(Vector3.Y, yaw);
+        right.set(1f, 0f, 0f).rotate(Vector3.Y, yaw);
+        move.set(forward).scl(stickY).add(right.x * stickX, 0f, right.z * stickX);
+        if (move.len2() > 1f) {
+            move.nor();
+        }
+        move.scl(WALK_SPEED * speedFactor * dt);
+        float spd = move.len() / Math.max(dt, 1e-4f);
+        float k = Math.min(1f, dt * 8f);
+        if (spd > 0.4f) {
+            bobPhase += spd * dt * 2.3f;
+            bobAmp += (0.035f - bobAmp) * k;
+        } else {
+            bobAmp += (0f - bobAmp) * k;
+        }
+        float sn = MathUtils.sin(bobPhase);
+        if (lastSin > 0f && sn <= 0f && spd > 0.4f) {
+            stepped = true;
+        }
+        lastSin = sn;
+
+        position.x += move.x;
+        BoundingBox s = overlapping();
+        if (s != null) {
+            position.x = move.x > 0f ? s.min.x - RADIUS - EPS : s.max.x + RADIUS + EPS;
+        }
+        position.z += move.z;
+        s = overlapping();
+        if (s != null) {
+            position.z = move.z > 0f ? s.min.z - RADIUS - EPS : s.max.z + RADIUS + EPS;
+        }
+
+        velocityY -= GRAVITY * dt;
+        position.y += velocityY * dt;
+        s = overlapping();
+        if (s != null) {
+            position.y = velocityY < 0f ? s.max.y : s.min.y - HEIGHT - EPS;
+            velocityY = 0f;
+        }
+        updateCamera();
+    }
+
+    private BoundingBox overlapping() {
+        box.set(tmpMin.set(position.x - RADIUS, position.y, position.z - RADIUS),
+                tmpMax.set(position.x + RADIUS, position.y + HEIGHT, position.z + RADIUS));
+        return world.firstOverlap(box);
+    }
+
+    private void updateCamera() {
+        camera.position.set(position.x, position.y + EYE_HEIGHT + MathUtils.sin(bobPhase) * bobAmp, position.z);
+        camera.direction.set(0f, 0f, -1f).rotate(Vector3.X, pitch).rotate(Vector3.Y, yaw);
+        camera.up.set(0f, 1f, 0f);
+        camera.update();
+    }
+}

@@ -1,0 +1,4 @@
+// Główny plik Gradle: tylko wersja wtyczki Androida. Zależności są w modułach core i android.
+plugins {
+    id 'com.android.application' version '8.2.2' apply false
+}
