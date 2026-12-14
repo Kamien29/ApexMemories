@@ -54,13 +54,18 @@ public class Humanoid implements Disposable {
         walk = phase;
     }
 
-    /** yawDeg: 0 = twarzą do +Z; bob: pionowe kołysanie w metrach. */
+    /** Wariant dla postaci na parterze: yawDeg 0 = twarzą do +Z. */
     public void place(float x, float z, float yawDeg, float bob) {
-        pos.set(x, 0.9f, z);
+        place(x, 0f, z, yawDeg, bob);
+    }
+
+    /** Wariant z wysokością piętra (baseY); bob pozostaje pionowym kołysaniem w metrach. */
+    public void place(float x, float baseY, float z, float yawDeg, float bob) {
+        pos.set(x, baseY + 0.9f, z);
         if (fit != null) {
-            fit.placeOnGround(inst.transform, x, bob, z, yawDeg);
+            fit.placeOnGround(inst.transform, x, baseY + bob, z, yawDeg);
         } else {
-            inst.transform.setToTranslation(x, bob, z).rotate(Vector3.Y, yawDeg - 90f);
+            inst.transform.setToTranslation(x, baseY + bob, z).rotate(Vector3.Y, yawDeg - 90f);
             if (legL != null) {
                 float a = MathUtils.sin(walk) * 26f;
                 float b = MathUtils.sin(walk + MathUtils.PI) * 26f;
@@ -73,7 +78,7 @@ public class Humanoid implements Disposable {
                 inst.calculateTransforms();
             }
         }
-        shadow.transform.setToTranslation(x, 0.036f, z).scale(0.75f, 0.004f, 0.75f);
+        shadow.transform.setToTranslation(x, baseY + 0.036f, z).scale(0.75f, 0.004f, 0.75f);
     }
 
     public void render(ModelBatch mb, Environment env) {
