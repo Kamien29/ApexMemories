@@ -151,7 +151,7 @@ public final class HomeBlock {
         a.solidTex(-1.2f, upperY + H / 2f, 2.0f, 9.6f, H, 0.02f,
                 Textures.get(Textures.Kind.WALLPAPER), 2f, 2f, cream);
         // Ściana oddzielająca klatkę schodową od mieszkań ma otwarte przejście przy podeście.
-        a.solidTex(-6.0f, upperY + H / 2f, -1.25f, 0.02f, H, 6.5f,
+        a.solidTex(-6.0f, upperY + H / 2f, -1.15f, 0.02f, H, 6.3f,
                 Textures.get(Textures.Kind.WALLPAPER), 2f, 2f, cream);
         // Dwa mieszkania rozdziela ściana z przejściem; sąsiedzi mają własne pokoje.
         a.solidTex(-1.15f, upperY + H / 2f, -4.55f, 0.02f, H, 2.3f,
