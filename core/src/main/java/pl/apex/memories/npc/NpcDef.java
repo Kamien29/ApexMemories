@@ -10,7 +10,7 @@ import pl.apex.memories.world.AreaId;
 
 /** Stała definicja postaci: kim jest, jaki ma charakter, gust muzyczny i harmonogram dnia. */
 public class NpcDef {
-    public enum Role { MECHANIC, WELDER, CARPENTER, LUTHIER, SHOPKEEPER, CLUB_OWNER, JUNK, BASS, DRUMS, VOCALS, MOTHER, FATHER }
+    public enum Role { MECHANIC, WELDER, CARPENTER, LUTHIER, SHOPKEEPER, CLUB_OWNER, JUNK, BASS, DRUMS, VOCALS, MOTHER, FATHER, NEIGHBOR }
 
     public static final int ALL_DAYS = 127;
     public static final int MON_SAT = 63;
