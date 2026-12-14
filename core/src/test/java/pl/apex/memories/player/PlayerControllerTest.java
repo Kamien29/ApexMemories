@@ -36,6 +36,21 @@ public class PlayerControllerTest {
     }
 
     @Test
+    public void playerCanClimbTwoAdjacentStairRisers() {
+        CollisionWorld world = floorWorld();
+        world.addSolid(new BoundingBox(new Vector3(-0.5f, 0f, -0.2f),
+                new Vector3(0.5f, 0.18f, 0.2f)));
+        world.addSolid(new BoundingBox(new Vector3(-0.5f, 0f, -0.56f),
+                new Vector3(0.5f, 0.36f, -0.2f)));
+        PlayerController player = new PlayerController(world, 0f, 0.3f, 0f);
+
+        player.update(0.1f, 0f, 1f, 0f, 0f, 1f);
+        player.update(0.1f, 0f, 1f, 0f, 0f, 1f);
+
+        assertTrue("The player should climb both adjacent risers", player.getPosition().y >= 0.359f);
+    }
+
+    @Test
     public void playerCannotStepThroughAHighWall() {
         CollisionWorld world = floorWorld();
         world.addSolid(new BoundingBox(new Vector3(-0.5f, 0f, -0.2f),
