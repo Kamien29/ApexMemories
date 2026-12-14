@@ -4,10 +4,10 @@ Realistyczny symulator życia, muzyki i mechaniki. Radom, osiedle **Michałów**
 Mieszkasz z rodzicami na parterze wieżowca przy **Królewskiej 1**.
 Java + LibGDX 1.12.1, Android Studio. Bez Unity i bez C#.
 
-> **Stan builda (14 grudnia 2026):** commit `cf7e960bf4df31fe33486ab4e8e4bce115a0e7e3`
-> przeszedł GitHub Actions run #87: `:core:test`, `:android:assembleDebug` i upload APK.
-> Artefakt `ApexMemories-debug-apk` jest dostępny do 28 grudnia 2026. Nadal potrzebny jest
-> test wizualny całej rozgrywki na emulatorze lub telefonie.
+> **Stan builda (14 grudnia 2026):** aktualny commit `9e90650f3e853e39f2376cc5d2da840f4e74734a`
+> przeszedł GitHub Actions PR run #133: `:core:test`, `:android:assembleDebug` i upload APK.
+> Artefakt `ApexMemories-debug-apk` (ok. 3,45 MB) wygasa 28 grudnia 2026.
+> Nadal potrzebny jest test wizualny całej rozgrywki na emulatorze lub telefonie.
 >
 > **Rozpakuj do pustego folderu.** Z `core` zniknęły klasy z poprzednich wersji
 > (`HomeArea`, `StreetArea`, `AreaManager`, `Doors`) — rozpakowanie na stary folder je zostawi i kompilacja padnie.
@@ -20,10 +20,11 @@ Java + LibGDX 1.12.1, Android Studio. Bez Unity i bez C#.
 > było na OSM. Zdjęcie lotnicze posłużyło za wzór dla rzędów bloków, parkingów i podwórek.
 >
 > **Mapa nie jest jeszcze pełnym GIS 1:1.** Michałów jest zbudowany z ręcznie opisanych odcinków ulic,
-> bloków i punktów orientacyjnych. W v14 świat rozszerzono do ok. 620 × 1160 m, dodając stylizowane
-> dojście do centrum i Rynek. Odległości nadal są skompresowane, a ulice uproszczone i wyprostowane do osi
-> świata, zamiast odtwarzać wszystkie zakręty i położenie budynków z OSM. Sklepy są osadzone w 2002 r.
-> (Społem, kiosk Ruchu, CPN), a nie odpowiadają dzisiejszym szyldom (Biedronka, Żabka, M Park).
+> obróconych bloków, podwórek, parkingów i punktów orientacyjnych. W v14 świat rozszerzono do ok.
+> 620 × 1160 m; dodano kręte drogi wewnętrzne, trawniki, alejki, pływalnię Delfin, targowisko i stylizowane
+> dojście do Rynku. Odległości nadal są skompresowane, a główna siatka ulic uproszczona, zamiast wiernie
+> odwzorowywać wszystkie zakręty i położenie budynków z OSM. Sklepy są osadzone w 2002 r. (Społem, kiosk
+> Ruchu, CPN), a nie odpowiadają dzisiejszym szyldom (Biedronka, Żabka, M Park).
 
 
 ## Co poprawione w v14
