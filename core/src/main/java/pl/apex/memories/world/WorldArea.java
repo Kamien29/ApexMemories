@@ -658,23 +658,64 @@ public class WorldArea extends Area {
     }
 
     /** Odcinki osiedlowych jezdni i jaśniejszych chodników z mapy referencyjnej. */
+    /** Renderuje każdy odcinek grafu drogowego tą samą geometrią co minimapa. */
     private void estateRoads() {
         Texture asphalt = Textures.get(Textures.Kind.ASPHALT);
         Texture pavement = Textures.get(Textures.Kind.PAVEMENT);
+        Texture verge = Textures.get(Textures.Kind.DIRT);
         for (Michalow.RoadSegment road : Michalow.ESTATE_ROADS) {
             float dx = road.x2 - road.x1;
             float dz = road.z2 - road.z1;
             float length = (float) Math.sqrt(dx * dx + dz * dz);
+            if (length < 0.05f) continue;
             float yaw = MathUtils.atan2(-dz, dx) * MathUtils.radiansToDegrees;
             float mx = (road.x1 + road.x2) * 0.5f;
             float mz = (road.z1 + road.z2) * 0.5f;
-            visualTexRotated(mx, 0.012f, mz, length + 0.8f, 0.022f, road.width,
-                    asphalt, 4f, 4f, Color.WHITE, yaw);
-            for (int side = -1; side <= 1; side += 2) {
-                float[] sidewalk = estateRoadPoint(mx, mz, 0f,
-                        side * (road.width / 2f + 1.0f), yaw);
-                visualTexRotated(sidewalk[0], 0.016f, sidewalk[1], length + 0.6f, 0.028f, 1.35f,
+
+            if (road.footway) {
+                visualTexRotated(mx, 0.018f, mz, length + 0.35f, 0.024f, road.width,
                         pavement, 1.5f, 1.5f, Color.WHITE, yaw);
+                continue;
+            }
+
+            visualTexRotated(mx, road.main ? 0.013f : 0.012f, mz,
+                    length + Math.min(1.3f, road.width * 0.16f), 0.026f, road.width,
+                    asphalt, 4f, 4f, Color.WHITE, yaw);
+
+            // Krawężniki i chodniki pojawiają się przy ulicach publicznych,
+            // natomiast drogi dojazdowe pozostają węższe i bez sztucznego chodnika.
+            if (road.main) {
+                for (int side = -1; side <= 1; side += 2) {
+                    float offset = side * (road.width / 2f + 1.65f);
+                    float[] sidewalk = estateRoadPoint(mx, mz, 0f, offset, yaw);
+                    visualTexRotated(sidewalk[0], 0.021f, sidewalk[1], length + 0.7f,
+                            0.032f, 1.55f, pavement, 1.5f, 1.5f,
+                            new Color(0.94f, 0.92f, 0.86f, 1f), yaw);
+                    float vergeOffset = side * (road.width / 2f + 3.2f);
+                    float[] edge = estateRoadPoint(mx, mz, 0f, vergeOffset, yaw);
+                    visualTexRotated(edge[0], 0.014f, edge[1], length + 0.6f,
+                            0.022f, 1.25f, verge, 2f, 2f, VERGE_TINT, yaw);
+                }
+            } else if (road.width >= 5f) {
+                for (int side = -1; side <= 1; side += 2) {
+                    float[] shoulder = estateRoadPoint(mx, mz, 0f,
+                            side * (road.width / 2f + 0.55f), yaw);
+                    visualTexRotated(shoulder[0], 0.015f, shoulder[1], length + 0.35f,
+                            0.02f, 0.55f, pavement, 1f, 1f,
+                            new Color(0.78f, 0.76f, 0.69f, 1f), yaw);
+                }
+            }
+
+            // Przerywana oś jezdni na szerszych ulicach osiedlowych.
+            if (road.main && road.width >= 9f) {
+                int marks = Math.max(1, (int) (length / 15f));
+                for (int i = 0; i < marks; i++) {
+                    float t = (i + 0.5f) / marks;
+                    float x = road.x1 + dx * t;
+                    float z = road.z1 + dz * t;
+                    visualRotated(x, 0.034f, z, 2.8f, 0.008f, 0.12f,
+                            new Color(0.88f, 0.87f, 0.80f, 1f), yaw);
+                }
             }
         }
     }
