@@ -316,6 +316,32 @@ public final class Michalow {
         path("Alejka szkolna Piastowska", 2.2f, RoadType.FOOTWAY,
                 190f, -161f, 212f, -148f, 230f, -139f, 242f, -133f);
 
+        // Kontynuacja układu drogowego w stronę śródmieścia, z pełnymi węzłami skrzyżowań.
+        path("Warszawska do śródmieścia", 10f, RoadType.ARTERIAL,
+                -102f, 160f, -118f, 225f, -132f, 300f, -144f, 380f,
+                -150f, 470f, -154f, 560f, -154f, 630f, -154f, 690f);
+        path("Malczewskiego", 10f, RoadType.ARTERIAL,
+                -154f, 690f, -154f, 720f, -154f, 760f, -154f, 790f,
+                -154f, 824f, -154f, 850f, -154f, 868f, -154f, 900f, -154f, 930f);
+        path("Kilińskiego", 8f, RoadType.COLLECTOR,
+                -218f, 700f, -218f, 735f, -218f, 760f, -218f, 790f,
+                -218f, 824f, -218f, 850f, -218f, 868f, -218f, 900f, -218f, 930f);
+        path("Wałowa", 8f, RoadType.COLLECTOR,
+                -112f, 735f, -112f, 760f, -112f, 790f, -112f, 824f,
+                -112f, 850f, -112f, 868f, -112f, 900f, -112f, 930f);
+        path("25 Czerwca", 12f, RoadType.ARTERIAL,
+                -250f, 760f, -218f, 760f, -180f, 760f, -154f, 760f,
+                -130f, 760f, -112f, 760f, -80f, 760f, -30f, 760f);
+        path("Reja", 8f, RoadType.COLLECTOR,
+                -246f, 824f, -218f, 824f, -180f, 824f, -154f, 824f,
+                -130f, 824f, -112f, 824f, -80f, 824f, -30f, 824f);
+        path("Rwańska", 8f, RoadType.COLLECTOR,
+                -236f, 900f, -218f, 900f, -180f, 900f, -154f, 900f,
+                -130f, 900f, -112f, 900f, -80f, 900f, -30f, 900f);
+        path("Rynek", 18f, RoadType.COLLECTOR,
+                -236f, 868f, -218f, 868f, -180f, 868f, -154f, 868f,
+                -130f, 868f, -112f, 868f, -80f, 868f, -30f, 868f);
+
         // Zieleń, parkingi i bloki są rozmieszczone osobno; współrzędne dróg są nadrzędne.
         green(-5f, -34f, 34f, 46f, -7f);
         green(57f, -37f, 28f, 43f, 4f);
