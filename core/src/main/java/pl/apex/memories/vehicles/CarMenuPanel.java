@@ -55,6 +55,8 @@ public class CarMenuPanel extends Panel {
         if (!car.trunk.isEmpty()) {
             t.add(ctx.ui.btn(Lang.pick("Wyjmij wszystko w torbie", "Take everything out in a bag"), this::unload)).row();
         }
+        t.add(ctx.ui.btn(Lang.pick("Rozbiórka i montaż podzespołów silnika", "Disassemble and rebuild engine components"),
+                car.hoodOpen && !car.engineOn, () -> ctx.open(new CarMechanicsPanel(ctx)))).padTop(8f).row();
         t.add(ctx.ui.btn(Lang.pick("Maska: naprawy i diagnoza", "Bonnet: repairs and diagnosis"), () -> {
             ctx.open(new CarRepairPanel(ctx));
         })).padTop(10f).row();
