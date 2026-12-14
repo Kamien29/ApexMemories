@@ -27,7 +27,7 @@ public class MarketPerformancePanel extends Panel {
         t.defaults().left().pad(4f);
         t.add(ctx.ui.text(Lang.pick(
                 "Rozłóż futerał, podłącz gitarę do swojego zestawu i zagraj dla ludzi na Rynku. Otworzy się ten sam gryf, na którym ćwiczysz riffy. Po powrocie możesz rozliczyć półgodzinny występ. Datki zależą od umiejętności, stanu instrumentu i sławy.",
-                "Set out the guitar case, plug into your rig and play for people on the market square. The same interactive fretboard used for practice opens. Return here to settle a 30-minute set. Tips depend on skill, instrument condition and fame."))
+                "Set out the guitar case, plug into your rig and play for people on the market square. The same interactive fretboard used for practice opens. Return here to settle a 30-minute set. Tips depend on skill, instrument condition and fame.")))
                 .width(width()).row();
         t.add(ctx.ui.line(Lang.pick("Umiejętność: ", "Skill: ") + Math.round(ctx.state.skill(Skill.GUITAR))
                 + " | " + Lang.pick("sława: ", "fame: ") + ctx.state.fame)).row();
@@ -42,7 +42,7 @@ public class MarketPerformancePanel extends Panel {
         t.add(ctx.ui.btn(Lang.pick("Zakończ 30-minutowy występ i zbierz datki", "Finish the 30-minute set and collect tips"),
                 played, this::settle)).row();
         t.add(ctx.ui.line(Lang.pick("Najlepsze godziny: popołudnie i wczesny wieczór. Występy po 22:00 nie są tu mile widziane.",
-                "Best hours are afternoon and early evening. Sets after 22:00 are not welcome here.")).width(width()).row();
+                "Best hours are afternoon and early evening. Sets after 22:00 are not welcome here."))).width(width()).row();
     }
 
     private void settle() {
