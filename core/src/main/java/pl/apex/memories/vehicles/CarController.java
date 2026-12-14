@@ -198,6 +198,12 @@ public class CarController {
     /** Próba odpalenia: akumulator, instalacja i układ paliwowy decydują, czy zapali. */
     public boolean tryStart(GameContext ctx) {
         CarState car = ctx.state.car;
+        car.assembly.normalize();
+        if (!car.assembly.readyToRun()) {
+            ctx.toast(Lang.pick("Silnik nie jest kompletny albo mocowania są niedokręcone. Sprawdź podzespoły pod maską.",
+                    "The engine is incomplete or fasteners are loose. Check the components under the bonnet."));
+            return false;
+        }
         if (car.fuel <= 0f) {
             ctx.toast(Lang.pick("Brak paliwa.", "Out of fuel."));
             return false;
@@ -321,7 +327,8 @@ public class CarController {
 
         float drive = 0f;
         if (car.engineOn && ratio != 0f && car.fuel > 0f) {
-            float torque = torqueAt(rpm) * Math.max(drivePedal, 0.055f) * (0.35f + 0.65f * eng);
+            float torque = torqueAt(rpm) * Math.max(drivePedal, 0.055f) * (0.35f + 0.65f * eng)
+                    * (0.55f + 0.45f * car.assembly.powerFactor());
             float engage = MathUtils.clamp((rpm - 420f) / 380f, 0f, 1f);
             if (!autoGearbox) {
                 engage *= (0.3f + 0.7f * clu) * clutch;
