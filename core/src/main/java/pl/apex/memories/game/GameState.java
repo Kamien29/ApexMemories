@@ -27,6 +27,7 @@ public class GameState {
     public int streetRaceCheckpoint;
     public float streetRaceElapsed;
     public float streetRaceOpponentTime;
+    public boolean streetRaceHasStarted;
     public int streetRaceWins;
     public int streetRaceLosses;
     public long money = 35000;
