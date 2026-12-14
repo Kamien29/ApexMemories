@@ -732,7 +732,8 @@ public class WorldArea extends Area {
                 {22f, 123f, 0.80f}, {224f, 132f, 0.84f}
         };
         for (float[] p : trees) {
-            if (!Michalow.onBlock(p[0], p[1], 1f) && !Michalow.onStreet(p[0], p[1], 1f)) {
+            if (!Michalow.onBlock(p[0], p[1], 1f) && !Michalow.onStreet(p[0], p[1], 1f)
+                    && !inParking(p[0], p[1])) {
                 tree(p[0], p[1], p[2]);
             }
         }
@@ -959,9 +960,15 @@ public class WorldArea extends Area {
      * sklepów przy Królowej Jadwigi i stały jedno w drugim na uliczce dojazdowej.
      */
     private boolean parkedCar(float x, float z, int color, int dir) {
-        float hx = 2.15f;
-        float hz = 0.9f;
-        if (nearBuilding(x, z, 1.2f) || Michalow.onBlock(x, z, 1.2f)) {
+        return parkedCarRotated(x, z, color, dir > 0 ? 0f : 180f);
+    }
+
+    /** Parkuje model z prawidłowym obrysem także w skośnych zatokach osiedlowych. */
+    private boolean parkedCarRotated(float x, float z, int color, float yawDeg) {
+        float rad = yawDeg * MathUtils.degreesToRadians;
+        float hx = Math.abs(MathUtils.cos(rad)) * 2.15f + Math.abs(MathUtils.sin(rad)) * 0.9f;
+        float hz = Math.abs(MathUtils.sin(rad)) * 2.15f + Math.abs(MathUtils.cos(rad)) * 0.9f;
+        if (nearBuilding(x, z, 1.2f) || Michalow.onBlock(x, z, Math.max(hx, hz))) {
             return false;
         }
         for (float[] p : parkedBoxes) {
@@ -971,9 +978,9 @@ public class WorldArea extends Area {
         }
         parkedBoxes.add(new float[]{x, z, hx, hz});
         Vehicle v = new Vehicle(color);
-        v.place(x, z, dir > 0 ? 0f : 180f);
+        v.place(x, z, yawDeg);
         decorCars.add(v);
-        collide(x, 0.75f, z, 4.3f, 1.5f, 1.8f);
+        collide(x, 0.75f, z, hx * 2f, 1.5f, hz * 2f);
         return true;
     }
 
@@ -1011,7 +1018,7 @@ public class WorldArea extends Area {
             float x = Michalow.WEST + r.nextFloat() * (Michalow.EAST - Michalow.WEST);
             float z = Michalow.NORTH + r.nextFloat() * (Michalow.SOUTH - Michalow.NORTH);
             if (!Michalow.onStreet(x, z, 5f) && !Michalow.onBlock(x, z, 5f) && !nearBuilding(x, z, 6f)
-                    && !inPark(x, z)) {
+                    && !inPark(x, z) && !inParking(x, z)) {
                 tree(x, z, 0.78f + r.nextFloat() * 0.5f);
             }
         }
@@ -1047,6 +1054,15 @@ public class WorldArea extends Area {
         for (int i = 0; i < 8; i++) {
             parkedCar(38f + i * 5.6f, Michalow.DOJAZD_Z + 1.8f, colors[(k++) % colors.length], -1);
         }
+        // Samochody również zajmują część stanowisk z nowych parkingów wewnątrz kwartałów.
+        for (Michalow.ParkingLot lot : Michalow.PARKING_LOTS) {
+            int occupied = Math.max(1, Math.min(3, lot.spaces / 4));
+            for (int i = 0; i < occupied; i++) {
+                float localX = -lot.w / 2f + lot.w * (i + 0.5f) / occupied;
+                float[] p = estateRoadPoint(lot.x, lot.z, localX, 0f, lot.yawDeg);
+                parkedCarRotated(p[0], p[1], colors[(k++) % colors.length], lot.yawDeg + 90f);
+            }
+        }
         // przystanek autobusowy przy Królowej Jadwigi i budka telefoniczna
         float bx = 70f;
         float bz = Michalow.JADWIGI_Z + 7.6f;
@@ -1070,6 +1086,18 @@ public class WorldArea extends Area {
             visual(x, 0.028f, z + (r.nextFloat() - 0.5f) * 6f, 1.5f + r.nextFloat() * 2.5f, 0.004f,
                     1f + r.nextFloat() * 1.6f, 0x2A3038);
         }
+    }
+
+    private boolean inParking(float x, float z) {
+        for (Michalow.ParkingLot lot : Michalow.PARKING_LOTS) {
+            float rad = lot.yawDeg * MathUtils.degreesToRadians;
+            float dx = x - lot.x;
+            float dz = z - lot.z;
+            float localX = dx * MathUtils.cos(rad) - dz * MathUtils.sin(rad);
+            float localZ = dx * MathUtils.sin(rad) + dz * MathUtils.cos(rad);
+            if (Math.abs(localX) < lot.w / 2f && Math.abs(localZ) < lot.d / 2f) return true;
+        }
+        return false;
     }
 
     private boolean inPark(float x, float z) {
