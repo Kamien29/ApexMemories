@@ -18,6 +18,9 @@ import pl.apex.memories.game.GameContext;
 import pl.apex.memories.interaction.Action;
 import pl.apex.memories.localization.Lang;
 import pl.apex.memories.vehicles.CarMenuPanel;
+import pl.apex.memories.vehicles.StreetRacePanel;
+import pl.apex.memories.vehicles.StreetRaceSystem;
+import pl.apex.memories.guitar.MarketPerformancePanel;
 import pl.apex.memories.vehicles.CarState;
 import pl.apex.memories.vehicles.FuelPanel;
 
@@ -189,6 +192,17 @@ public class WorldArea extends Area {
         }
     }
 
+    private static class Leaf {
+        final ModelInstance model;
+        final float x;
+        final float z;
+        float phase;
+        final float speed;
+        Leaf(ModelInstance model, float x, float z, float phase, float speed) {
+            this.model = model; this.x = x; this.z = z; this.phase = phase; this.speed = speed;
+        }
+    }
+
     private static class Walker {
         final Humanoid body;
         final BoundingBox solid = new BoundingBox();
@@ -223,6 +237,9 @@ public class WorldArea extends Area {
     private final Model lampModel = Models.streetLamp();
     private final Vehicle playerCar;
     private final Action carAction;
+    private final Action[] carDoorActions = new Action[4];
+    private final Action hoodAction;
+    private final Action trunkAction;
     private final Vector3 tmpA = new Vector3();
     private final Vector3 tmpB = new Vector3();
     private boolean carVisible = true;
@@ -330,7 +347,7 @@ public class WorldArea extends Area {
         setOrigin(0f, 0f, false);
         refreshNpcs(ctx, hg);
 
-        playerCar = new Vehicle(0x8A1C1C);
+        playerCar = new Vehicle(0x8A1C1C, true);
         carAction = new Action(0f, 0f, 0f, 1f, 1f, 1f,
                 c -> carVisible && !c.driving ? Lang.pick("Samochód: ", "Car: ") + c.state.car.name : null,
                 c -> c.open(new CarMenuPanel(c)));
@@ -862,6 +879,10 @@ public class WorldArea extends Area {
         carZ = car.z;
         float deg = car.heading * MathUtils.radiansToDegrees;
         playerCar.place(car.x, car.z, deg);
+        playerCar.setDoorState(car);
+        updateCarActions(car);
+        updateFallingLeaves(dt);
+        StreetRaceSystem.update(c, dt);
         float hx = Math.abs(MathUtils.cos(car.heading)) * 2.15f + Math.abs(MathUtils.sin(car.heading)) * 0.85f + 0.6f;
         float hz = Math.abs(MathUtils.sin(car.heading)) * 2.15f + Math.abs(MathUtils.cos(car.heading)) * 0.85f + 0.6f;
         carAction.setBox(car.x, 0.9f, car.z, hx * 2f, 1.8f, hz * 2f);
@@ -909,6 +930,25 @@ public class WorldArea extends Area {
             w.body.place(w.x, w.z, w.dir > 0 ? 90f : -90f, Math.abs(MathUtils.sin(w.phase * 2f)) * 0.022f);
             w.solid.set(tmpA.set(w.x - 0.3f, 0f, w.z - 0.3f), tmpB.set(w.x + 0.3f, 1.8f, w.z + 0.3f));
         }
+    }
+
+    private void updateCarActions(CarState car) {
+        float c = MathUtils.cos(car.heading);
+        float s = MathUtils.sin(car.heading);
+        float[][] offsets = {{0.25f, -1.02f}, {0.25f, 1.02f}, {-0.68f, -1.02f}, {-0.68f, 1.02f}};
+        for (int i = 0; i < carDoorActions.length; i++) {
+            float ox = offsets[i][0];
+            float oz = offsets[i][1];
+            float x = car.x + ox * c + oz * s;
+            float z = car.z - ox * s + oz * c;
+            carDoorActions[i].setBox(x, 0.82f, z, 1.55f, 1.75f, 1.15f);
+        }
+        float hoodX = car.x + 1.75f * c;
+        float hoodZ = car.z - 1.75f * s;
+        hoodAction.setBox(hoodX, 0.86f, hoodZ, 1.25f, 1.6f, 1.45f);
+        float trunkX = car.x - 1.72f * c;
+        float trunkZ = car.z + 1.72f * s;
+        trunkAction.setBox(trunkX, 0.84f, trunkZ, 1.2f, 1.55f, 1.4f);
     }
 
     /** Wczytuje wnętrza w pobliżu i zwalnia odległe (jedna zmiana na klatkę). */
@@ -978,5 +1018,6 @@ public class WorldArea extends Area {
             m.dispose();
         }
         lampModel.dispose();
+        for (Model m : leafModels) m.dispose();
     }
 }
