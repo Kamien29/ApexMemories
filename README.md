@@ -1,13 +1,12 @@
-# Apex: Wspomnienia — v11: wczesna jesień, szyby, skala gryfu i bending
+# Apex: Wspomnienia — v12: przezroczyste szyby kabiny, testy i CI
 
 Realistyczny symulator życia, muzyki i mechaniki. Radom, osiedle **Michałów**, rok **2002**.
 Mieszkasz z rodzicami na parterze bloku przy **Królewskiej 1**.
 Java + LibGDX 1.12.1, Android Studio. Bez Unity i bez C#.
 
-> **Stan faktyczny:** kodu **nie kompilowałem ani nie uruchamiałem** — w tej sesji nie ma JDK ani Android
-> Studio. v2 zbudowała się u Ciebie po przełączeniu Gradle JDK na 17. Ta wersja dopisuje ~3 500 linii
-> i zmienia kilkanaście klas, więc przy pierwszej budowie mogą wyjść błędy. Wklej czerwony błąd z
-> zakładki `Build`, poprawię.
+> **Stan builda (14 grudnia 2026):** GitHub Actions zaliczył `:core:test` oraz
+> `:android:assembleDebug` na JDK 17, Gradle 8.2 i Android SDK 34. To potwierdza testy jednostkowe
+> i kompilację APK debug; obraz szyb w działającej grze warto jeszcze sprawdzić na emulatorze lub telefonie.
 >
 > **Rozpakuj do pustego folderu.** Z `core` zniknęły klasy z poprzednich wersji
 > (`HomeArea`, `StreetArea`, `AreaManager`, `Doors`) — rozpakowanie na stary folder je zostawi i kompilacja padnie.
@@ -23,6 +22,23 @@ Java + LibGDX 1.12.1, Android Studio. Bez Unity i bez C#.
 > dwukrotnie (świat ma ok. 700 × 525 m zamiast ok. 1,5 × 1 km), a siatka ulic jest obrócona do osi świata —
 > prawdziwe osiedle leży ukośnie. Sklepy są z 2002 r. (Społem, kiosk Ruchu, CPN), a nie te, które stoją tam
 > dziś na planie (Biedronka, Żabka, M Park).
+
+
+## Co poprawione w v12
+
+**Przednia szyba naprawdę przepuszcza obraz.** Wnętrze Poloneza miało wcześniej pełną, nieprzezroczystą
+bryłę w miejscu przedniej szyby. Zastąpiłem ją osobnym panelem szkła i przeniosłem przednią, boczne
+oraz tylną szyby kabiny na wspólny materiał alfa. Ten sam materiał obsługuje szyby zewnętrznego modelu
+auta; krycie wynosi 0,26, więc szkło nie zasłania widoku z fotela kierowcy.
+
+**Stan auta jest odporniejszy na błędny dystans.** `CarState.wear` ignoruje dystanse ujemne,
+zerowe, nieskończone i NaN. Poziom oleju jest ograniczony do przedziału 0–1, aby wadliwe dane
+nie cofały przebiegu ani nie podbijały stanu ponad maksimum.
+
+**Testy regresyjne i automatyczna kompilacja.** `core/src/test` sprawdza materiał szyb, blending,
+zużycie auta, przebieg i obsługę błędnych dystansów. GitHub Actions uruchamia `:core:test`
+oraz buduje `:android:assembleDebug` przy każdym pushu i pull requeście.
+Lokalnie: `gradle --no-daemon :core:test :android:assembleDebug` (JDK 17, Android SDK 34).
 
 ## Uruchomienie
 1. Rozpakuj zip do **pustego** folderu, otwórz go w Android Studio, poczekaj na synchronizację Gradle.
