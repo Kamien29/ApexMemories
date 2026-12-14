@@ -1,7 +1,7 @@
-# Apex: Wspomnienia — v13: prowadzenie, zakupy, konsekwencje i piętra
+# Apex: Wspomnienia — v14: Michałów, jesień, mechanika i nocne wyścigi
 
 Realistyczny symulator życia, muzyki i mechaniki. Radom, osiedle **Michałów**, rok **2002**.
-Mieszkasz z rodzicami na parterze bloku przy **Królewskiej 1**.
+Mieszkasz z rodzicami na parterze wieżowca przy **Królewskiej 1**.
 Java + LibGDX 1.12.1, Android Studio. Bez Unity i bez C#.
 
 > **Stan builda (14 grudnia 2026):** GitHub Actions zaliczył `:core:test` oraz
@@ -23,6 +23,42 @@ Java + LibGDX 1.12.1, Android Studio. Bez Unity i bez C#.
 > prawdziwe osiedle leży ukośnie. Sklepy są z 2002 r. (Społem, kiosk Ruchu, CPN), a nie te, które stoją tam
 > dziś na planie (Biedronka, Żabka, M Park).
 
+
+## Co poprawione w v14
+
+**Jesień 2002.** Kampania zaczyna się 23 września 2002. Zmieniono barwy roślinności, trawę, kolory drzew,
+dodano animowane opadające liście i sezonowy grading GLSL w post-processingu. Efekty są zgodne z
+LibGDX/OpenGL ES, nie z Unity.
+
+**Michałów i centrum Radomia.** Poszerzono granice świata w kierunku centrum, dodano odcinki ulic
+prowadzące do stylizowanego Rynku, osobny plac, pierzeje kamienic i ratusz. Rynek ma punkt występów
+ulicznych i jest zaznaczony na minimapie. Mapa pozostaje kompresowana i stylizowana: nie jest jeszcze
+pełnym importem GIS/OSM w skali 1:1 ani rekonstrukcją każdego budynku. Wieżowiec gracza pozostaje przy
+Królewskiej 1. Nie należy mylić go z niskim pawilonem pod adresem Królowej Jadwigi 1.
+
+**Gitara na Rynku.** Występ uruchamia istniejący interaktywny gryf. Po zagraniu można rozliczyć
+30-minutowy koncert; datki zależą od umiejętności, stanu instrumentu, liczby strun i sławy. Wzrasta
+umiejętność, nastrój i reputacja, spada energia.
+
+**Piątkowe nocne wyścigi.** Ekipa zbiera się w piątek od 21:00 do północy przy linii startu na
+Żółkiewskiego. Jest wpisowe, trzy punkty kontrolne, limit czasu oraz nagroda. Czas gracza porównywany
+jest z losowanym wynikiem rywala. To obecnie wyścig na czas z benchmarkiem przeciwnika, nie pełna
+symulacja kilku aut AI jadących koło w koło.
+
+**Drzwi auta osobno.** Każde z czterech skrzydeł ma niezależny stan i zawias, a maska i bagażnik mają
+własne stany otwarcia. Interakcje są umieszczone przy konkretnym elemencie. Przed zajęciem fotela
+otwarte elementy zostają zamknięte.
+
+**Szyby i wnętrze z zewnątrz.** Przednia i tylna szyba zewnętrznego modelu zostały zastąpione cienkimi
+taf­lami, a w kabinie dodano widoczne fotele, kanapę i deskę. Zmniejszono krycie szkła i ograniczono
+nakładające się bryły. Weryfikacja końcowa wymaga testu z różnych kątów na telefonie, bo kolejność
+przezroczystych powierzchni zależy od sterownika GPU.
+
+**Mechanika silnika.** Pod maską można osobno odkręcać mocowania, zdejmować, wymieniać i dokręcać
+dziesięć grup części: filtr, świece, gaźnik, rozrząd, pompę wody, chłodnicę, alternator, rozrusznik,
+pompę paliwa i filtr oleju. Części są fizycznymi przedmiotami ze sklepu AUTO-CZĘŚCI. Brak lub luźne
+mocowanie krytycznego podzespołu blokuje rozruch, a stan montażu wpływa na moc. To fundament pod dalszą
+symulację, nie pełny system wszystkich śrub, przewodów, płynów i zależności jak w My Summer Car.
 
 ## Co poprawione w v13
 
