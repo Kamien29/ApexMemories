@@ -4,10 +4,9 @@ Realistyczny symulator życia, muzyki i mechaniki. Radom, osiedle **Michałów**
 Mieszkasz z rodzicami na parterze wieżowca przy **Królewskiej 1**.
 Java + LibGDX 1.12.1, Android Studio. Bez Unity i bez C#.
 
-> **Stan builda (14 grudnia 2026):** aktualny commit `9e90650f3e853e39f2376cc5d2da840f4e74734a`
-> przeszedł GitHub Actions PR run #133: `:core:test`, `:android:assembleDebug` i upload APK.
-> Artefakt `ApexMemories-debug-apk` (ok. 3,45 MB) wygasa 28 grudnia 2026.
-> Nadal potrzebny jest test wizualny całej rozgrywki na emulatorze lub telefonie.
+> **Build Android:** GitHub Actions automatycznie wykonuje `:core:test`, `:android:assembleDebug`
+> i publikuje artefakt `ApexMemories-debug-apk` po każdym udanym pushu. Artefakty są przechowywane
+> przez 14 dni. Pełny test wizualny na emulatorze lub fizycznym telefonie nadal pozostaje do wykonania.
 >
 > **Rozpakuj do pustego folderu.** Z `core` zniknęły klasy z poprzednich wersji
 > (`HomeArea`, `StreetArea`, `AreaManager`, `Doors`) — rozpakowanie na stary folder je zostawi i kompilacja padnie.
