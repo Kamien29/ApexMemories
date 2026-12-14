@@ -176,9 +176,15 @@ public final class Minimap {
                 rect(sr, px, py, size, cx, cz, range, s.pos - s.width / 2f, from, s.pos + s.width / 2f, to);
             }
         }
-        // Drogi dojazdowe i łuki między kwartałami.
-        sr.setColor(0.35f, 0.36f, 0.34f, 1f);
+        // Ten sam graf ulic i alejek, którego używa renderer świata 3D.
         for (Michalow.RoadSegment road : Michalow.ESTATE_ROADS) {
+            if (road.footway) {
+                sr.setColor(0.82f, 0.78f, 0.66f, 1f);
+            } else if (road.main) {
+                sr.setColor(0.28f, 0.30f, 0.29f, 1f);
+            } else {
+                sr.setColor(0.36f, 0.37f, 0.34f, 1f);
+            }
             roadSegment(sr, px, py, size, cx, cz, range, road);
         }
         // Bloki z zachowanym kątem ustawienia.
