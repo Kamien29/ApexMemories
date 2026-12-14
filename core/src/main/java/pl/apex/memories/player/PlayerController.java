@@ -170,7 +170,23 @@ public class PlayerController {
         }
         float oldY = position.y;
         position.y = bestTop + EPS;
-        if (overlapping() == null) {
+        // Na schodach obrys postaci może jednocześnie zachodzić na następny stopień.
+        // Taki kolejny uskok jest dozwolony, ale wysoka ściana nadal ma zatrzymać ruch.
+        boolean blockedByTallObstacle = false;
+        float feet = position.y;
+        float head = position.y + HEIGHT;
+        for (int i = 0; i < solids.size; i++) {
+            BoundingBox obstacle = solids.get(i);
+            boolean horizontalOverlap = box.min.x < obstacle.max.x && box.max.x > obstacle.min.x
+                    && box.min.z < obstacle.max.z && box.max.z > obstacle.min.z;
+            boolean verticalOverlap = feet < obstacle.max.y && head > obstacle.min.y;
+            if (horizontalOverlap && verticalOverlap
+                    && obstacle.max.y - feet > MAX_STEP_HEIGHT + EPS) {
+                blockedByTallObstacle = true;
+                break;
+            }
+        }
+        if (!blockedByTallObstacle) {
             velocityY = 0f;
             return true;
         }
