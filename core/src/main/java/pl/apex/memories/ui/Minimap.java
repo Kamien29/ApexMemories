@@ -50,6 +50,11 @@ public final class Minimap {
         sr.setColor(0.33f, 0.44f, 0.30f, 1f);
         sr.rect(px, py, size, size);
 
+        // Rynek i ratusz w centrum Radomia.
+        sr.setColor(0.66f, 0.62f, 0.54f, 1f);
+        rect(sr, px, py, size, cx, cz, range, Michalow.MARKET_X - 36f, Michalow.MARKET_Z - 34f,
+                Michalow.MARKET_X + 36f, Michalow.MARKET_Z + 34f);
+
         // park
         sr.setColor(0.26f, 0.42f, 0.26f, 1f);
         rect(sr, px, py, size, cx, cz, range, Michalow.PARK_X - 32f, Michalow.PARK_Z - 23f,
