@@ -230,10 +230,16 @@ public class WorldArea extends Area {
     private final ArrayList<Walker> walkers = new ArrayList<Walker>();
     private final ArrayList<Vehicle> decorCars = new ArrayList<Vehicle>();
     private final Model[] treeModels = {
-            Models.tree(0x5A3A1E, 0x2E6A2E, 1f),
-            Models.tree(0x6A4428, 0x357A33, 1f),
-            Models.tree(0x4E3418, 0x2A5E2A, 1f),
+            Models.tree(0x5A3A1E, 0xB66A2B, 1f),
+            Models.tree(0x6A4428, 0xC58B32, 1f),
+            Models.tree(0x4E3418, 0x8B492B, 1f),
     };
+    private final Model[] leafModels = {
+            Models.box(0.13f, 0.018f, 0.07f, new Color(0.76f, 0.45f, 0.12f, 1f)),
+            Models.box(0.11f, 0.018f, 0.06f, new Color(0.62f, 0.25f, 0.10f, 1f)),
+            Models.box(0.12f, 0.018f, 0.07f, new Color(0.80f, 0.68f, 0.20f, 1f)),
+    };
+    private final ArrayList<Leaf> fallingLeaves = new ArrayList<Leaf>();
     private final Model lampModel = Models.streetLamp();
     private final Vehicle playerCar;
     private final Action carAction;
@@ -333,7 +339,10 @@ public class WorldArea extends Area {
         }
         estate();
         landmarks();
+        marketSquare();
+        raceStartLine();
         scenery();
+        fallingLeaves();
         gasStation();
 
         B home = find(AreaId.HOME);
@@ -352,6 +361,45 @@ public class WorldArea extends Area {
                 c -> carVisible && !c.driving ? Lang.pick("Samochód: ", "Car: ") + c.state.car.name : null,
                 c -> c.open(new CarMenuPanel(c)));
         addAction(carAction);
+        final String[] doorNames = {"kierowcy", "pasażera", "tylne lewe", "tylne prawe"};
+        for (int i = 0; i < carDoorActions.length; i++) {
+            final int door = i;
+            carDoorActions[i] = new Action(0f, 0f, 0f, 1.4f, 1.8f, 1.2f,
+                    c -> carVisible ? Lang.pick("Drzwi " + doorNames[door] + (c.state.car.doorsOpen[door] ? ": zamknij" : ": otwórz"),
+                            "Door " + doorNames[door] + (c.state.car.doorsOpen[door] ? ": close" : ": open")) : null,
+                    c -> {
+                        if (!c.state.car.doorsOpen[door] && c.state.car.doorCondition[door] < 0.12f) {
+                            c.toast(Lang.pick("Zamek i zawias są uszkodzone. Tych drzwi nie da się otworzyć.",
+                                    "The lock and hinge are damaged. This door will not open."));
+                            return;
+                        }
+                        c.state.car.doorsOpen[door] = !c.state.car.doorsOpen[door];
+                        c.toast(Lang.pick("Drzwi " + doorNames[door] + (c.state.car.doorsOpen[door] ? " otwarte." : " zamknięte."),
+                                "Door " + doorNames[door] + (c.state.car.doorsOpen[door] ? " open." : " closed.")));
+                    });
+            addAction(carDoorActions[i]);
+        }
+        hoodAction = new Action(0f, 0f, 0f, 1.4f, 1.8f, 1.2f,
+                c -> carVisible ? Lang.pick(c.state.car.hoodOpen ? "Maska: zamknij" : "Maska: otwórz",
+                        c.state.car.hoodOpen ? "Bonnet: close" : "Bonnet: open") : null,
+                c -> {
+                    c.state.car.hoodOpen = !c.state.car.hoodOpen;
+                    c.toast(Lang.pick(c.state.car.hoodOpen ? "Podnosisz maskę. Możesz dostać się do silnika." : "Zamykasz maskę.",
+                            c.state.car.hoodOpen ? "Bonnet raised. The engine is accessible." : "Bonnet closed."));
+                });
+        addAction(hoodAction);
+        trunkAction = new Action(0f, 0f, 0f, 1.4f, 1.8f, 1.2f,
+                c -> carVisible ? Lang.pick(c.state.car.trunkOpen ? "Bagażnik: zamknij" : "Bagażnik: otwórz",
+                        c.state.car.trunkOpen ? "Boot: close" : "Boot: open") : null,
+                c -> {
+                    c.state.car.trunkOpen = !c.state.car.trunkOpen;
+                    c.toast(Lang.pick(c.state.car.trunkOpen ? "Otwierasz bagażnik." : "Zamykasz bagażnik.",
+                            c.state.car.trunkOpen ? "Boot opened." : "Boot closed."));
+                });
+        addAction(trunkAction);
+        addAction(-18f, 0.9f, Michalow.ZOLKIEWSKIEGO_Z, 4f, 2f, 4f,
+                c -> StreetRaceSystem.prompt(c),
+                c -> c.open(new StreetRacePanel(c)));
 
         life();
     }
@@ -581,6 +629,92 @@ public class WorldArea extends Area {
     }
 
     // --- park, kościół, szkoły, kotłownia, garaże ---
+
+    private void marketSquare() {
+        float x = Michalow.MARKET_X;
+        float z = Michalow.MARKET_Z;
+        // Rynek i pierzeje: brukowany plac, ratusz, kamienice i mała infrastruktura.
+        visualTex(x, 0.025f, z, 72f, 0.035f, 68f, Textures.get(Textures.Kind.PAVEMENT), 4f, 4f,
+                new Color(0.76f, 0.72f, 0.64f, 1f));
+        visualTex(x, 0.045f, z, 42f, 0.025f, 40f, Textures.get(Textures.Kind.CONCRETE), 3f, 3f,
+                new Color(0.87f, 0.83f, 0.75f, 1f));
+        // Ratusz przy północnej pierzei.
+        solidTex(x, 4.2f, z + 24f, 15f, 8.4f, 12f, Textures.get(Textures.Kind.PLASTER), 2f, 2f,
+                new Color(0.86f, 0.79f, 0.65f, 1f));
+        visualTex(x, 8.55f, z + 24f, 15.6f, 0.45f, 12.6f, Textures.get(Textures.Kind.ROOF), 2f, 2f, Color.WHITE);
+        solidTex(x, 11.6f, z + 24f, 4.2f, 6.2f, 4.2f, Textures.get(Textures.Kind.PLASTER), 1f, 1f,
+                new Color(0.86f, 0.79f, 0.65f, 1f));
+        visualTex(x, 15f, z + 24f, 4.5f, 0.35f, 4.5f, Textures.get(Textures.Kind.ROOF), 1f, 1f, Color.WHITE);
+        for (int i = -2; i <= 2; i++) {
+            visual(x + i * 2.4f, 2.5f, z + 17.85f, 1.1f, 1.6f, 0.08f, 0x536A78);
+        }
+        signBoard(x, 3.2f, z + 17.7f, 6.5f, 0.8f, 0.12f,
+                Textures.sign("RATUSZ", 0x303C4A), -1);
+
+        // Niskie kamienice w pierzejach rynku.
+        for (int i = 0; i < 4; i++) {
+            float bx = x - 34f + i * 22f;
+            solidTex(bx, 5f, z - 34f, 16f, 10f, 8f,
+                    Textures.get(i % 2 == 0 ? Textures.Kind.PLASTER : Textures.Kind.BRICK), 2f, 2f,
+                    new Color(0.76f + i * 0.025f, 0.68f + i * 0.02f, 0.56f + i * 0.025f, 1f));
+            visualTex(bx, 10.15f, z - 34f, 16.4f, 0.3f, 8.4f, Textures.get(Textures.Kind.ROOF), 2f, 2f, Color.WHITE);
+            for (int w = -1; w <= 1; w++) {
+                visual(bx + w * 4.3f, 6.5f, z - 29.85f, 1.5f, 1.7f, 0.08f, 0x687D8A);
+            }
+        }
+        solid(x, 0.22f, z, 3.2f, 0.44f, 3.2f, 0x8A8A82);
+        visual(x, 0.48f, z, 2.4f, 0.08f, 2.4f, 0x54849A);
+        for (int i = 0; i < 4; i++) {
+            bench(x - 22f + i * 14.5f, z - 18f);
+            lamp(x - 30f + i * 20f, z + 1f, 90f);
+        }
+        for (int i = 0; i < 3; i++) {
+            float sx = x - 20f + i * 20f;
+            solid(sx, 1.1f, z + 12f, 4.2f, 2.2f, 2.6f, 0x725032 + i * 0x080604);
+            visual(sx, 2.25f, z + 12f, 4.4f, 0.12f, 2.8f, 0x9E3D2D);
+        }
+        signBoard(x - 24f, 2.8f, z - 5f, 7f, 0.9f, 0.14f,
+                Textures.sign("RYNEK RADOM", 0x3A4A42), -1);
+        // Uliczny muzyk: futerał i gitara obok miejsca interakcji.
+        visual(x - 25f, 0.18f, z - 10f, 0.52f, 0.08f, 0.82f, 0x814A24);
+        visual(x - 25f, 0.62f, z - 10f, 0.12f, 0.86f, 0.12f, 0x6A3A1E);
+        visual(x - 25f, 0.98f, z - 10f, 0.1f, 0.4f, 0.1f, 0x9A7A4A);
+        addAction(x - 25f, 1f, z - 13f, 4.2f, 2f, 3.2f,
+                c -> Lang.pick("Występ uliczny na Rynku: zagraj na gitarze", "Street performance: play guitar on the market"),
+                c -> c.open(new MarketPerformancePanel(c)));
+    }
+
+    private void raceStartLine() {
+        float z = Michalow.ZOLKIEWSKIEGO_Z;
+        for (int i = 0; i < 8; i++) {
+            visual(-18f + i * 0.5f, 0.04f, z, 0.35f, 0.012f, 3.6f, i % 2 == 0 ? 0xF0F0E8 : 0x202020);
+        }
+        signBoard(-17f, 2.7f, z - 6f, 5.2f, 0.8f, 0.14f,
+                Textures.sign("NOCNY SPRINT", 0x7A2020), -1);
+    }
+
+    private void fallingLeaves() {
+        Random random = new Random(20020923);
+        for (int i = 0; i < 34; i++) {
+            Model model = leafModels[i % leafModels.length];
+            ModelInstance instance = new ModelInstance(model);
+            float x = Michalow.WEST + 8f + random.nextFloat() * (Michalow.EAST - Michalow.WEST - 16f);
+            float z = Michalow.NORTH + 8f + random.nextFloat() * (Michalow.SOUTH - Michalow.NORTH - 16f);
+            fallingLeaves.add(new Leaf(instance, x, z, random.nextFloat() * 6f, 0.55f + random.nextFloat() * 0.8f));
+        }
+    }
+
+    private void updateFallingLeaves(float dt) {
+        for (Leaf leaf : fallingLeaves) {
+            leaf.phase += dt * leaf.speed;
+            float drop = (leaf.phase * 0.42f) % 5.2f;
+            float y = 5.4f - drop;
+            float x = leaf.x + MathUtils.sin(leaf.phase * 0.72f) * 1.4f;
+            float z = leaf.z + MathUtils.cos(leaf.phase * 0.51f) * 1.2f;
+            leaf.model.transform.idt().setToTranslation(x, y, z)
+                    .rotate(Vector3.Y, leaf.phase * 52f).rotate(Vector3.X, MathUtils.sin(leaf.phase) * 18f);
+        }
+    }
 
     private void landmarks() {
         // Park Michałów ze stawem i alejkami, na północ od Królowej Jadwigi
