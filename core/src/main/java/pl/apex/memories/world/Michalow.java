@@ -23,7 +23,7 @@ public final class Michalow {
     // --- granice świata ---
     public static final float WEST = -260f;
     public static final float EAST = 362f;
-    public static final float NORTH = -198f;
+    public static final float NORTH = -215f;
     public static final float SOUTH = 960f;
 
     // --- osie ulic (gra) ---
@@ -275,14 +275,12 @@ public final class Michalow {
         path("Dojezd do Piastowskiej", 5.5f, RoadType.LOCAL,
                 230f, -153f, 230f, -139f, 244f, -166f, 260f, -168f, 276f, -158f);
         path("Wschodni łącznik", 5f, RoadType.LOCAL,
-                250f, -80f, 266f, -67f, 289f, -58f, 330f, -58f,
-                330f, -10f, 330f, 38f, 330f, 90f);
+                250f, -80f, 266f, -67f, 289f, -58f, 310f, -40f,
+                320f, -25f, 330f, -10f);
         path("Pętla północna", 5.2f, RoadType.LOCAL,
                 50f, -151f, 15f, -150f, 8f, -130f, 5f, -112f,
                 5f, -95f, 35f, -84f, 70f, -84f, 110f, -84f,
                 150f, -84f, 180f, -84f, 200f, -80f);
-        path("Pętla środkowo-wschodnia", 5.2f, RoadType.LOCAL,
-                207f, 40f, 215f, 40f, 240f, 38f, 290f, 38f, 330f, 38f);
         path("Dojazd do targowiska", 5f, RoadType.LOCAL,
                 240f, -80f, 260f, -75f, 275f, -55f, 292f, -50f,
                 310f, -50f, 330f, -58f);
@@ -304,17 +302,17 @@ public final class Michalow {
         path("Alejka parkowa południowa", 2.2f, RoadType.FOOTWAY,
                 266f, -108f, 279f, -102f, 292f, -86f, 302f, -69f);
         path("Alejka do targowiska", 2.2f, RoadType.FOOTWAY,
-                275f, -55f, 286f, -48f, 296f, -43f);
+                275f, -55f, 275f, -59f, 286f, -53f, 296f, -48f);
         path("Alejka centralna zachodnia", 2f, RoadType.FOOTWAY,
-                46f, 5f, 62f, 8f, 76f, 0f, 91f, -9f);
+                46f, 5f, 62f, 11f, 76f, 5f, 91f, -4f);
         path("Alejka centralna wschodnia", 2f, RoadType.FOOTWAY,
-                154f, -9f, 170f, -16f, 188f, -23f, 205f, -30f);
+                154f, -9f, 170f, -13f, 188f, -20f, 205f, -27f);
         path("Alejka południowa zachodnia", 2f, RoadType.FOOTWAY,
-                70f, 88f, 100f, 90f, 119f, 88f);
+                70f, 88f, 76f, 85f, 100f, 84f, 119f, 88f);
         path("Alejka południowa wschodnia", 2f, RoadType.FOOTWAY,
-                181f, 111f, 212f, 110f, 234f, 94f, 248f, 73f);
+                181f, 114f, 212f, 113f, 234f, 97f, 248f, 76f);
         path("Alejka szkolna Piastowska", 2.2f, RoadType.FOOTWAY,
-                190f, -161f, 212f, -148f, 230f, -139f, 242f, -133f);
+                190f, -161f, 212f, -145f, 230f, -136f, 242f, -130f);
 
         // Kontynuacja układu drogowego w stronę śródmieścia, z pełnymi węzłami skrzyżowań.
         path("Warszawska do śródmieścia", 10f, RoadType.ARTERIAL,
