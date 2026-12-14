@@ -40,6 +40,24 @@ public final class Minimap {
         return true;
     }
 
+    /** Obracany czworokąt złożony z wierzchołków, zgodny z ShapeRenderer LibGDX. */
+    private static void polygonRect(ShapeRenderer sr, float cx, float cy, float width, float height,
+                                    float angleDeg) {
+        float rad = angleDeg * MathUtils.degreesToRadians;
+        float c = MathUtils.cos(rad);
+        float sn = MathUtils.sin(rad);
+        float hx = width * 0.5f;
+        float hy = height * 0.5f;
+        float[] vertices = new float[8];
+        float[] lx = {-hx, hx, hx, -hx};
+        float[] ly = {-hy, -hy, hy, hy};
+        for (int i = 0; i < 4; i++) {
+            vertices[i * 2] = cx + lx[i] * c - ly[i] * sn;
+            vertices[i * 2 + 1] = cy + lx[i] * sn + ly[i] * c;
+        }
+        sr.polygon(vertices, 0, vertices.length);
+    }
+
     /** Obracany prostokąt z rzutu budynku lub skweru. */
     private static void rotatedRect(ShapeRenderer sr, float px, float py, float size, float cx, float cz,
                                     float range, float wx, float wz, float w, float d, float yawDeg) {
@@ -47,7 +65,7 @@ public final class Minimap {
         float sy = py - (wz - cz) / range * size * 0.5f + size * 0.5f;
         float sw = w / range * size * 0.5f;
         float sh = d / range * size * 0.5f;
-        sr.rect(sx - sw / 2f, sy - sh / 2f, sw, sh, sw / 2f, sh / 2f, -yawDeg);
+        polygonRect(sr, sx, sy, sw, sh, -yawDeg);
     }
 
     /** Odcinek drogi wewnętrznej rysowany z tym samym kątem co na świecie 3D. */
@@ -61,9 +79,8 @@ public final class Minimap {
         float dy = y2 - y1;
         float length = (float) Math.sqrt(dx * dx + dy * dy);
         float width = road.width / range * size * 0.5f;
-        sr.rect((x1 + x2) / 2f - length / 2f, (y1 + y2) / 2f - width / 2f,
-                length, width, length / 2f, width / 2f,
-                (float) Math.atan2(dy, dx) * MathUtils.radiansToDegrees);
+        polygonRect(sr, (x1 + x2) * 0.5f, (y1 + y2) * 0.5f,
+                length, width, (float) Math.atan2(dy, dx) * MathUtils.radiansToDegrees);
     }
 
     /** Tła i kształty (ShapeRenderer w trybie Filled). */
