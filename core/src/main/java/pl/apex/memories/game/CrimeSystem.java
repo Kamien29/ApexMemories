@@ -3,6 +3,7 @@ package pl.apex.memories.game;
 import com.badlogic.gdx.math.MathUtils;
 
 import pl.apex.memories.localization.Lang;
+import pl.apex.memories.inventory.ItemStack;
 import pl.apex.memories.world.Prop;
 import pl.apex.memories.world.WorldArea;
 
@@ -33,6 +34,7 @@ public final class CrimeSystem {
             return false;
         }
 
+        ItemStack stolen = prop.stack.copy();
         float chance = detectionChance(ctx.state.crimeSuspicion);
         boolean caught = ctx.rng.nextFloat() < chance;
         ctx.state.crimesCommitted++;
@@ -46,7 +48,7 @@ public final class CrimeSystem {
             return false;
         }
 
-        ctx.state.inventory.add(prop.stack);
+        ctx.state.inventory.add(stolen);
         ctx.toast(Lang.pick("Udało się wynieść towar bez płacenia. Uważaj, obsługa może cię zapamiętać.",
                 "You got away with the goods. The staff may remember you."));
         return true;
