@@ -434,71 +434,35 @@ public class WorldArea extends Area {
                 Textures.get(Textures.Kind.METAL), 6f, 6f, new Color(0.35f, 0.5f, 0.62f, 1f));
     }
 
+    /** Cała nawierzchnia osiedla i miasta jest renderowana z Michalow.ROAD_GRID. */
     private void roads() {
-        Texture asphalt = Textures.get(Textures.Kind.ASPHALT);
-        Texture pave = Textures.get(Textures.Kind.PAVEMENT);
-        Texture verge = Textures.get(Textures.Kind.DIRT);
-        for (Michalow.Street s : Michalow.STREETS) {
-            float len = Math.abs(s.to - s.from);
-            float mid = (s.from + s.to) / 2f;
-            float y = s.main ? 0.011f : 0.013f;
-            if (s.horizontal) {
-                visualTex(mid, y, s.pos, len, 0.022f, s.width, asphalt, 4f, 4f, Color.WHITE);
-                if (!"dojazdowa".equals(s.name)) {
-                    visualTex(mid, 0.015f, s.pos - s.width / 2f - 1.8f, len, 0.03f, 3.2f, pave, 1.5f, 1.5f, Color.WHITE);
-                    visualTex(mid, 0.015f, s.pos + s.width / 2f + 1.8f, len, 0.03f, 3.2f, pave, 1.5f, 1.5f, Color.WHITE);
-                }
-                if (s.main) {
-                    for (float x = s.from + 6f; x < s.to; x += 11f) {
-                        visual(x, 0.031f, s.pos, 4f, 0.006f, 0.16f, 0xE8E8E0);
-                    }
-                }
-                // szare, ubite pobocze przy jezdni; dalej dopiero trawa
-                float vh = "dojazdowa".equals(s.name) ? s.width / 2f + 1.3f : s.width / 2f + 4.6f;
-                visualTex(mid, 0.013f, s.pos - vh, len, 0.024f, 2.6f, verge, 3f, 3f, VERGE_TINT);
-                visualTex(mid, 0.013f, s.pos + vh, len, 0.024f, 2.6f, verge, 3f, 3f, VERGE_TINT);
-            } else {
-                visualTex(s.pos, y, mid, s.width, 0.022f, len, asphalt, 4f, 4f, Color.WHITE);
-                if (!"dojazdowa".equals(s.name)) {
-                    visualTex(s.pos - s.width / 2f - 1.8f, 0.015f, mid, 3.2f, 0.03f, len, pave, 1.5f, 1.5f, Color.WHITE);
-                    visualTex(s.pos + s.width / 2f + 1.8f, 0.015f, mid, 3.2f, 0.03f, len, pave, 1.5f, 1.5f, Color.WHITE);
-                }
-                float vv = "dojazdowa".equals(s.name) ? s.width / 2f + 1.3f : s.width / 2f + 4.6f;
-                visualTex(s.pos - vv, 0.013f, mid, 2.6f, 0.024f, len, verge, 3f, 3f, VERGE_TINT);
-                visualTex(s.pos + vv, 0.013f, mid, 2.6f, 0.024f, len, verge, 3f, 3f, VERGE_TINT);
-                if (s.main) {
-                    for (float z = s.from + 6f; z < s.to; z += 11f) {
-                        visual(s.pos, 0.031f, z, 0.16f, 0.006f, 4f, 0xE8E8E0);
-                    }
-                }
-            }
-        }
         estateRoads();
-        // przejścia dla pieszych na Królewskiej i Królowej Jadwigi
-        float[] crossX = {60f, 170f, 262f};
-        for (float x : crossX) {
-            for (int i = 0; i < 8; i++) {
-                visual(x, 0.034f, Michalow.KROLEWSKA_Z - 3.5f + i, 3f, 0.006f, 0.5f, 0xF0F0F0);
-                visual(x + 80f, 0.034f, Michalow.JADWIGI_Z - 4.5f + i * 1.2f, 3.4f, 0.006f, 0.55f, 0xF0F0F0);
+
+        // Przejścia dla pieszych przy głównych skrzyżowaniach Królewskiej i Królowej Jadwigi.
+        float[] royalCrossings = {60f, 170f};
+        for (float x : royalCrossings) {
+            for (int stripe = -4; stripe <= 4; stripe++) {
+                visual(x, 0.036f, Michalow.KROLEWSKA_Z + stripe * 0.78f,
+                        3.2f, 0.008f, 0.34f, 0xF0F0E8);
             }
         }
-        // zatoczki parkingowe przy Królewskiej i pod blokami
-        for (float x = 40f; x < 290f; x += 46f) {
-            visualTex(x, 0.014f, Michalow.KROLEWSKA_Z + 9.5f, 20f, 0.026f, 5f, asphalt, 4f, 4f, new Color(0.9f, 0.9f, 0.9f, 1f));
-            for (int i = 0; i < 4; i++) {
-                visual(x - 7.5f + i * 5f, 0.032f, Michalow.KROLEWSKA_Z + 9.5f, 0.12f, 0.006f, 4.8f, 0xD8D8C8);
+        float[] jadwigaCrossings = {70f, 170f, 260f};
+        for (float x : jadwigaCrossings) {
+            for (int stripe = -4; stripe <= 4; stripe++) {
+                visual(x + stripe * 0.78f, 0.036f, Michalow.JADWIGI_Z,
+                        0.34f, 0.008f, 3.5f, 0xF0F0E8);
             }
         }
-        for (float x = 180f; x < 310f; x += 30f) {
-            visualTex(x, 0.014f, Michalow.JADWIGI_Z - 10f, 22f, 0.026f, 5f, asphalt, 4f, 4f, new Color(0.9f, 0.9f, 0.9f, 1f));
-        }
-        // rondo przy Warszawskiej i Żółkiewskiego
-        visualTex(Michalow.RONDO_X, 0.016f, Michalow.RONDO_Z, 46f, 0.03f, 46f, asphalt, 4f, 4f, Color.WHITE);
+
+        // Rondo Warszawska / Żółkiewskiego jest osadzone dokładnie na wspólnym węźle grafu.
+        visualTex(Michalow.RONDO_X, 0.016f, Michalow.RONDO_Z, 46f, 0.03f, 46f,
+                Textures.get(Textures.Kind.ASPHALT), 4f, 4f, Color.WHITE);
         solidTex(Michalow.RONDO_X, 0.35f, Michalow.RONDO_Z, 16f, 0.7f, 16f,
                 Textures.get(Textures.Kind.GRASS), 2f, 2f, new Color(0.60f, 0.62f, 0.42f, 1f));
         for (int i = 0; i < 10; i++) {
-            float a = i * 36f;
-            visual(Michalow.RONDO_X + MathUtils.cosDeg(a) * 10f, 0.4f, Michalow.RONDO_Z + MathUtils.sinDeg(a) * 10f,
+            float angle = i * 36f;
+            visual(Michalow.RONDO_X + MathUtils.cosDeg(angle) * 10f, 0.4f,
+                    Michalow.RONDO_Z + MathUtils.sinDeg(angle) * 10f,
                     0.5f, 0.8f, 0.5f, 0xD8D8D0);
         }
     }
