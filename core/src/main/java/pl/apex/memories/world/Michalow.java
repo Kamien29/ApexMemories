@@ -3,21 +3,15 @@ package pl.apex.memories.world;
 import java.util.ArrayList;
 
 /**
- * Dane osiedla Michałów w Radomiu — ulice, bloki i punkty orientacyjne odczytane z planu
- * OpenStreetMap i ze zdjęcia lotniczego, które dostałem od gracza.
+ * Wektorowy model Michałowa i dojazdu do centrum Radomia.
  *
- * Co jest prawdziwe: nazwy i układ ulic (Królewska z zakrętem na południe, Królowej Jadwigi jako
- * główna oś z parkiem i kościołem, Władysława Łokietka i Warszawska z rondem na zachodzie,
- * Jagiellońska, Jana III Sobieskiego, Stanisława Żółkiewskiego, Mieszka I, Piastowska, Józefowska),
- * położenie Parku Michałów ze stawem, kościoła, obu szkół (PSP nr 3 im. Jana Długosza na południu
- * i PSP nr 30 im. Królowej Jadwigi na północy) oraz to, że przy Królewskiej 1 stoi WIEŻOWIEC,
- * a nie czteropiętrowy blok — widać to na zdjęciu z mapy.
+ * ROAD_GRID jest źródłem prawdy dla dróg, chodników, minimapy i odsiewania dekoracji.
+ * Polilinie zostały ręcznie zdigitalizowane z planu osiedla oraz zrzutów mapy przekazanych
+ * przez użytkownika, a następnie osadzone w lokalnym układzie świata gry.
  *
- * [assumed: odległości są mocno ściśnięte — świat ma ok. ok. 620 × 1,1 km po kompresji względem miasta, a nie pełna skala 1:1, a siatka
- * ulic jest wyprostowana do osi świata. Przy skali 1:1 spacer po chleb trwałby kwadrans; przy tej
- * sklep spożywczy jest 50 m od klatki, a Rynek jest osobną, przybliżoną strefą śródmieścia]
- * [assumed: sklepy i lokale są z 2002 r. (Społem, kiosk Ruchu, CPN), a nie te, które stoją tam dziś
- * na planie z 2021 r. — plan dał mi układ ulic i budynków, nie szyldy sprzed dwudziestu lat]
+ * Ważne ograniczenie: nie jest to surowy eksport GIS/Overpass ani georeferencja 1:1.
+ * Długości i położenie szczegółowych podwórek są przybliżone, a zabudowa pozostaje
+ * stylizowana. Nazwy i główne osie ulic odnoszą się do rzeczywistego Michałowa.
  */
 public final class Michalow {
     // --- granice świata ---
@@ -57,28 +51,6 @@ public final class Michalow {
     public static final float MARKET_X = -184f;
     public static final float MARKET_Z = 868f;
 
-    /** Ulica: biegnie wzdłuż X (pozioma) albo wzdłuż Z (pionowa). */
-    public static final class Street {
-        public final String name;
-        public final boolean horizontal;
-        public final float pos;
-        public final float from;
-        public final float to;
-        public final float width;
-        /** Droga główna: dwa pasy w każdą stronę, inny kolor na mapie. */
-        public final boolean main;
-
-        Street(String name, boolean horizontal, float pos, float from, float to, float width, boolean main) {
-            this.name = name;
-            this.horizontal = horizontal;
-            this.pos = pos;
-            this.from = from;
-            this.to = to;
-            this.width = width;
-            this.main = main;
-        }
-    }
-
     /** Blok mieszkalny jako tło: pozycja środka, wymiary, liczba pięter. */
     public static final class Block {
         public final float x;
@@ -113,8 +85,6 @@ public final class Michalow {
             this.yawDeg = yawDeg;
         }
     }
-
-    public static final ArrayList<Street> STREETS = new ArrayList<Street>();
 
     /** Rodzaj drogi w zwektoryzowanej siatce Michałowa. */
     public enum RoadType { ARTERIAL, COLLECTOR, LOCAL, FOOTWAY }
@@ -180,10 +150,6 @@ public final class Michalow {
 
     private static final int[] TINTS = {0xF2EADA, 0xE6E2EE, 0xEFE8D4, 0xE2EDE2, 0xF0E2D6, 0xE8E8E0};
 
-    private static void street(String name, boolean horizontal, float pos, float from, float to, float width, boolean main) {
-        STREETS.add(new Street(name, horizontal, pos, from, to, width, main));
-    }
-
     private static void block(float x, float z, float w, float d, int storeys, int tint, String number, int side, boolean detailed) {
         BLOCKS.add(new Block(x, z, w, d, storeys, tint, number, side, detailed));
     }
@@ -213,12 +179,6 @@ public final class Michalow {
 
     private static void parking(float x, float z, float w, float d, float yawDeg, int spaces) {
         PARKING_LOTS.add(new ParkingLot(x, z, w, d, yawDeg, spaces));
-    }
-
-    private static void row(float x0, float z, int count, float w, float d, int storeys, int side, boolean detailed, int seed) {
-        for (int i = 0; i < count; i++) {
-            block(x0 + i * (w + 11f), z, w, d, storeys, TINTS[(i + seed) % TINTS.length], null, side, detailed);
-        }
     }
 
     static {
@@ -408,19 +368,6 @@ public final class Michalow {
 
     /** Czy punkt leży na jezdni albo w jej pobliżu (żeby nie sadzić tam drzew). */
     public static boolean onStreet(float x, float z, float margin) {
-        for (Street s : STREETS) {
-            if (s.horizontal) {
-                if (x > Math.min(s.from, s.to) - margin && x < Math.max(s.from, s.to) + margin
-                        && Math.abs(z - s.pos) < s.width / 2f + margin) {
-                    return true;
-                }
-            } else {
-                if (z > Math.min(s.from, s.to) - margin && z < Math.max(s.from, s.to) + margin
-                        && Math.abs(x - s.pos) < s.width / 2f + margin) {
-                    return true;
-                }
-            }
-        }
         for (RoadSegment road : ESTATE_ROADS) {
             float dx = road.x2 - road.x1;
             float dz = road.z2 - road.z1;
