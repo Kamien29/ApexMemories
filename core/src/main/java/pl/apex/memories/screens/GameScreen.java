@@ -500,9 +500,10 @@ public class GameScreen implements Screen {
         }
         modelBatch.end();
         if (post != null) {
-            tint.set(1f + 0.05f * day, 1f, 1f - 0.03f * day + 0.05f * rain, 1f);
+            float autumn = ctx.state.autumnTone();
+            tint.set(1f + 0.07f * day * autumn, 1f - 0.02f * autumn, 1f - 0.06f * day * autumn + 0.05f * rain, 1f);
             float bloom = ctx.quality == Quality.LOW ? 0f : (day > 0.4f ? 0.5f : 0.85f);
-            post.end(tint, bloom, 0.32f, 0.018f, rain, dt);
+            post.end(tint, bloom, 0.34f, 0.020f, rain, dt, ctx.state.autumnTone());
         }
     }
 
