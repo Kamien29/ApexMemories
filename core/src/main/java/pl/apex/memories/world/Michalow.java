@@ -23,7 +23,7 @@ public final class Michalow {
     // --- granice świata ---
     public static final float WEST = -260f;
     public static final float EAST = 362f;
-    public static final float NORTH = -162f;
+    public static final float NORTH = -198f;
     public static final float SOUTH = 960f;
 
     // --- osie ulic (gra) ---
@@ -45,6 +45,12 @@ public final class Michalow {
     /** Park Michałów i kościół — punkty orientacyjne z planu. */
     public static final float PARK_X = 280f;
     public static final float PARK_Z = -106f;
+    /** MOSiR Delfin przy Piastowskiej 17: na północny zachód od Parku Michałów. */
+    public static final float POOL_X = 230f;
+    public static final float POOL_Z = -166f;
+    /** Targowisko osiedlowe przy południowej krawędzi parku. */
+    public static final float TARGOWISKO_X = 290f;
+    public static final float TARGOWISKO_Z = -54f;
     public static final float KOSCIOL_X = 150f;
     public static final float KOSCIOL_Z = -50f;
     /** Rynek i ratusz: położenie w mapie gry skompresowane względem odległości geograficznej. */
@@ -236,6 +242,14 @@ public final class Michalow {
         road(181f, 111f, 212f, 110f, 5.5f, false);
         road(212f, 110f, 234f, 94f, 5.5f, false);
         road(234f, 94f, 248f, 73f, 5.5f, false);
+
+        road(230f, -139f, 230f, -154f, 5.5f, false);
+        road(230f, -154f, 244f, -166f, 5.5f, false);
+        road(244f, -166f, 260f, -168f, 5.5f, false);
+        road(260f, -168f, 276f, -158f, 5.5f, false);
+
+        road(250f, -79f, 266f, -67f, 5f, false);
+        road(266f, -67f, 289f, -58f, 5f, false);
 
         road(244f, -48f, 258f, -25f, 5.2f, false);
         road(258f, -25f, 257f, 1f, 5.2f, false);
