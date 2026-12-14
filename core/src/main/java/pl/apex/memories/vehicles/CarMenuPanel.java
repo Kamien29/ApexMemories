@@ -35,10 +35,14 @@ public class CarMenuPanel extends Panel {
     @Override
     protected void build(Table t) {
         final CarState car = ctx.state.car;
+        car.normalize();
         t.defaults().left().pad(4f);
         t.add(ctx.ui.text(Lang.pick("Paliwo: ", "Fuel: ") + String.format("%.1f l", car.fuel)
                 + Lang.pick("   Przebieg: ", "   Mileage: ") + Math.round(car.km) + " km")).width(width()).row();
         t.add(ctx.ui.btn(Lang.pick("Wsiądź", "Get in"), () -> {
+            for (int i = 0; i < car.doorsOpen.length; i++) car.doorsOpen[i] = false;
+            car.hoodOpen = false;
+            car.trunkOpen = false;
             ctx.ui.close();
             ctx.driving = true;
             ctx.carCtl.reset();
