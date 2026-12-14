@@ -38,7 +38,13 @@ public final class Models {
         return new Material(ColorAttribute.createDiffuse(c));
     }
 
-    /** Szyba: przezroczysta, z odblaskiem. Bez tego z fotela kierowcy nie było widać nic. */
+    /** Szyby przepuszczają świat otoczenia, także z perspektywy kabiny. */
+    static final float GLASS_OPACITY = 0.26f;
+
+    static Material glassMaterial() {
+        return glassMat(0x6E8694, GLASS_OPACITY);
+    }
+
     private static Material glassMat(int rgb, float alpha) {
         Material m = new Material(ColorAttribute.createDiffuse(rgb(rgb)));
         m.set(ColorAttribute.createSpecular(0.75f, 0.78f, 0.82f, 1f));
@@ -171,7 +177,7 @@ public final class Models {
         prism(r, -1.06f, -0.86f, beltline, roof - 0.04f, beltline + 0.1f, roof, hw - 0.09f, hw - 0.08f);
 
         // szyby
-        MeshPartBuilder glass = BUILDER.part("glass", GL20.GL_TRIANGLES, ATTR, glassMat(0x6E8694, 0.42f));
+        MeshPartBuilder glass = BUILDER.part("glass", GL20.GL_TRIANGLES, ATTR, glassMaterial());
         prism(glass, 0.44f, 0.96f, beltline + 0.02f, roof - 0.04f, beltline + 0.02f, beltline + 0.30f, hw - 0.10f, hw - 0.09f);
         box(glass, 0.12f, (beltline + roof) / 2f + 0.02f, hw - 0.085f, 0.62f, roof - beltline - 0.12f, 0.03f);
         box(glass, 0.12f, (beltline + roof) / 2f + 0.02f, -(hw - 0.085f), 0.62f, roof - beltline - 0.12f, 0.03f);
@@ -250,9 +256,23 @@ public final class Models {
         box(cluster, 0.60f, 0.92f, 0.10f, 0.05f, 0.14f, 0.26f);
         MeshPartBuilder trim = BUILDER.part("trim", GL20.GL_TRIANGLES, ATTR, mat(rgb(0x34343C)));
         box(trim, -0.2f, 1.44f, 0f, 2.3f, 0.06f, 1.44f);
-        prism(trim, 0.42f, 0.98f, 0.86f, 1.40f, 0.86f, 1.16f, 0.74f, 0.72f);
+        // Słupki A podpierają szybę, ale nie mogą zamykać całego pola widzenia.
+        box(trim, 0.70f, 1.12f, 0.70f, 0.08f, 0.54f, 0.07f);
+        box(trim, 0.70f, 1.12f, -0.70f, 0.08f, 0.54f, 0.07f);
         box(trim, -0.22f, 1.14f, 0.73f, 0.08f, 0.56f, 0.06f);
         box(trim, -0.22f, 1.14f, -0.73f, 0.08f, 0.56f, 0.06f);
+
+        // Przeszklenie kabiny jest osobnym, mieszanym materiałem. Wcześniej przednia
+        // szyba była częścią nieprzezroczystego "trim", więc patrzyło się w szary klocek.
+        MeshPartBuilder glass = BUILDER.part("glass", GL20.GL_TRIANGLES, ATTR, glassMaterial());
+        prism(glass, 0.44f, 0.96f, 0.88f, 1.36f, 0.88f, 1.16f, 0.725f, 0.715f);
+        for (int side = -1; side <= 1; side += 2) {
+            float z = side * 0.705f;
+            box(glass, 0.12f, 1.15f, z, 0.62f, 0.42f, 0.025f);
+            box(glass, -0.56f, 1.13f, z, 0.60f, 0.40f, 0.025f);
+        }
+        prism(glass, -1.00f, -0.90f, 1.02f, 1.35f, 1.12f, 1.35f, 0.715f, 0.72f);
+
         MeshPartBuilder doors = BUILDER.part("doors", GL20.GL_TRIANGLES, ATTR, mat(rgb(0x44444C)));
         box(doors, -0.05f, 0.66f, 0.76f, 1.90f, 0.56f, 0.08f);
         box(doors, -0.05f, 0.66f, -0.76f, 1.90f, 0.56f, 0.08f);

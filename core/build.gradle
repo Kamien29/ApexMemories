@@ -16,6 +16,7 @@ dependencies {
     api "com.badlogicgames.gdx:gdx:$gdxVersion"
     // Czcionki TTF z polskimi znakami (patrz assets/fonts/README.txt)
     api "com.badlogicgames.gdx:gdx-freetype:$gdxVersion"
+    testImplementation "junit:junit:4.13.2"
     // Własne modele .glb/.gltf (opcjonalnie): odkomentuj i zrób Sync, potem wrzuć pliki do assets/models
     // api "com.github.mgsx-dev.gdx-gltf:gltf:2.2.1"
 }
