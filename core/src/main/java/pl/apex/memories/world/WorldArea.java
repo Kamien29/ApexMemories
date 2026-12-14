@@ -339,6 +339,7 @@ public class WorldArea extends Area {
             chunks.add(new Chunk(b, g));
         }
         estate();
+        estateCourtyards();
         landmarks();
         marketSquare();
         raceStartLine();
@@ -471,6 +472,7 @@ public class WorldArea extends Area {
                 }
             }
         }
+        estateRoads();
         // przejścia dla pieszych na Królewskiej i Królowej Jadwigi
         float[] crossX = {60f, 170f, 262f};
         for (float x : crossX) {
@@ -597,35 +599,166 @@ public class WorldArea extends Area {
     // --- osiedle z danych Michałowa ---
 
     private void estate() {
-        Texture fac = Textures.get(Textures.Kind.FACADE);
+        Texture facade = Textures.get(Textures.Kind.FACADE);
         for (Michalow.Block b : Michalow.BLOCKS) {
             float h = b.storeys * 2.8f + 0.6f;
-            solidTex(b.x, h / 2f, b.z, b.w, h, b.d, fac, 3f, 2.8f, rgb(b.tint));
-            visualTex(b.x, h + 0.12f, b.z, b.w + 0.3f, 0.24f, b.d + 0.3f, Textures.get(Textures.Kind.ROOF), 2f, 2f, Color.WHITE);
-            float zf = b.z + b.entranceSide * (b.d / 2f + 0.08f);
+            float rad = b.yawDeg * MathUtils.degreesToRadians;
+            float c = MathUtils.cos(rad);
+            float sn = MathUtils.sin(rad);
+            solidTexRotated(b.x, h / 2f, b.z, b.w, h, b.d, facade, 3f, 2.8f,
+                    rgb(b.tint), b.yawDeg);
+            visualTexRotated(b.x, h + 0.12f, b.z, b.w + 0.3f, 0.24f, b.d + 0.3f,
+                    Textures.get(Textures.Kind.ROOF), 2f, 2f, Color.WHITE, b.yawDeg);
+
+            float front = b.entranceSide * (b.d / 2f + 0.08f);
             int entrances = Math.max(1, Math.round(b.w / 15f));
             for (int e = 0; e < entrances; e++) {
-                float ex = b.x - b.w / 2f + b.w * (e + 0.5f) / entrances;
-                visual(ex, 1.05f, zf, 1.2f, 2.1f, 0.14f, 0x4A2E18);
-                visual(ex, 2.3f, zf + b.entranceSide * 0.9f, 2.4f, 0.12f, 1.8f, 0xB8B4A8);
+                float localX = -b.w / 2f + b.w * (e + 0.5f) / entrances;
+                float[] door = estatePoint(b, localX, front);
+                visualRotated(door[0], 1.05f, door[1], 1.2f, 2.1f, 0.14f,
+                        new Color(0.29f, 0.18f, 0.09f, 1f), b.yawDeg);
+                float[] pad = estatePoint(b, localX, front + b.entranceSide * 0.92f);
+                visualTexRotated(pad[0], 0.035f, pad[1], 2.4f, 0.025f, 1.8f,
+                        Textures.get(Textures.Kind.PAVEMENT), 1f, 1f, Color.WHITE, b.yawDeg);
             }
             if (b.detailed) {
-                int n = Math.max(2, Math.round(b.w / 5.4f));
+                int windows = Math.max(2, Math.round(b.w / 5.4f));
                 for (int floor = 1; floor < b.storeys; floor++) {
                     float y = 0.3f + floor * 2.8f;
-                    for (int i = 0; i < n; i++) {
-                        float bx = b.x - b.w / 2f + b.w * (i + 0.5f) / n;
-                        visual(bx, y + 0.5f, zf + b.entranceSide * 0.6f, 2.4f, 0.1f, 1.2f, 0xC0BCB0);
-                        visual(bx, y + 0.95f, zf + b.entranceSide * 1.2f, 2.4f, 1.0f, 0.08f, 0x9AA6AE);
+                    for (int i = 0; i < windows; i++) {
+                        float localX = -b.w / 2f + b.w * (i + 0.5f) / windows;
+                        float[] balcony = estatePoint(b, localX, front + b.entranceSide * 0.6f);
+                        visualRotated(balcony[0], y + 0.5f, balcony[1], 2.4f, 0.1f, 1.2f,
+                                new Color(0.75f, 0.74f, 0.69f, 1f), b.yawDeg);
+                        float[] rail = estatePoint(b, localX, front + b.entranceSide * 1.2f);
+                        visualRotated(rail[0], y + 0.95f, rail[1], 2.4f, 1.0f, 0.08f,
+                                new Color(0.60f, 0.65f, 0.68f, 1f), b.yawDeg);
                     }
                 }
             }
             if (b.number != null) {
-                Texture num = Textures.sign(b.number, 0x30304A);
-                signBoard(b.x - b.w / 2f + 1.8f, 3.1f, zf + b.entranceSide * 0.1f, 1.3f, 0.8f, 0.1f,
-                        num, b.entranceSide > 0 ? 1 : -1);
+                float[] number = estatePoint(b, -b.w / 2f + 1.8f, front + b.entranceSide * 0.1f);
+                signBoard(number[0], 3.1f, number[1], 1.3f, 0.8f, 0.1f,
+                        Textures.sign(b.number, 0x30304A), b.entranceSide > 0 ? 1 : -1);
             }
-            visual(b.x + b.w * 0.3f, h + 0.5f, b.z, 0.8f, 0.1f, 0.8f, 0xD8D8D0);
+            float[] roofVent = estatePoint(b, b.w * 0.3f, 0f);
+            visualRotated(roofVent[0], h + 0.5f, roofVent[1], 0.8f, 0.1f, 0.8f,
+                    new Color(0.82f, 0.82f, 0.78f, 1f), b.yawDeg);
+        }
+    }
+
+    /** Transformuje lokalny punkt elewacji/bloku do mapy świata. */
+    private static float[] estatePoint(Michalow.Block b, float localX, float localZ) {
+        float rad = b.yawDeg * MathUtils.degreesToRadians;
+        float c = MathUtils.cos(rad);
+        float sn = MathUtils.sin(rad);
+        return new float[]{b.x + localX * c + localZ * sn,
+                b.z - localX * sn + localZ * c};
+    }
+
+    /** Odcinki osiedlowych jezdni i jaśniejszych chodników z mapy referencyjnej. */
+    private void estateRoads() {
+        Texture asphalt = Textures.get(Textures.Kind.ASPHALT);
+        Texture pavement = Textures.get(Textures.Kind.PAVEMENT);
+        for (Michalow.RoadSegment road : Michalow.ESTATE_ROADS) {
+            float dx = road.x2 - road.x1;
+            float dz = road.z2 - road.z1;
+            float length = (float) Math.sqrt(dx * dx + dz * dz);
+            float yaw = MathUtils.atan2(-dz, dx) * MathUtils.radiansToDegrees;
+            float mx = (road.x1 + road.x2) * 0.5f;
+            float mz = (road.z1 + road.z2) * 0.5f;
+            visualTexRotated(mx, 0.012f, mz, length + 0.8f, 0.022f, road.width,
+                    asphalt, 4f, 4f, Color.WHITE, yaw);
+            for (int side = -1; side <= 1; side += 2) {
+                float[] sidewalk = estateRoadPoint(mx, mz, 0f,
+                        side * (road.width / 2f + 1.0f), yaw);
+                visualTexRotated(sidewalk[0], 0.016f, sidewalk[1], length + 0.6f, 0.028f, 1.35f,
+                        pavement, 1.5f, 1.5f, Color.WHITE, yaw);
+            }
+        }
+    }
+
+    private static float[] estateRoadPoint(float x, float z, float localX, float localZ, float yawDeg) {
+        float rad = yawDeg * MathUtils.degreesToRadians;
+        return new float[]{x + localX * MathUtils.cos(rad) + localZ * MathUtils.sin(rad),
+                z - localX * MathUtils.sin(rad) + localZ * MathUtils.cos(rad)};
+    }
+
+    /** Podwórka: trawniki, nieregularne żywopłoty, alejki i parkingi widoczne na zbliżeniu mapy. */
+    private void estateCourtyards() {
+        Texture grass = Textures.get(Textures.Kind.GRASS);
+        for (Michalow.GreenPatch patch : Michalow.GREEN_PATCHES) {
+            visualTexRotated(patch.x, 0.019f, patch.z, patch.w, 0.028f, patch.d,
+                    grass, 3f, 3f, new Color(0.73f, 0.78f, 0.48f, 1f), patch.yawDeg);
+            // Nieregularne pasy krzewów zamiast równego szpaleru drzew.
+            float rad = patch.yawDeg * MathUtils.degreesToRadians;
+            for (int i = 0; i < 4; i++) {
+                float lx = -patch.w * 0.36f + i * patch.w * 0.24f;
+                float lz = (i % 2 == 0 ? -1f : 1f) * patch.d * 0.40f;
+                float[] p = estateRoadPoint(patch.x, patch.z, lx, lz, patch.yawDeg);
+                visualRotated(p[0], 0.34f, p[1], 2.8f, 0.62f, 0.65f,
+                        new Color(0.27f, 0.43f, 0.22f, 1f), patch.yawDeg);
+            }
+        }
+
+        for (Michalow.ParkingLot lot : Michalow.PARKING_LOTS) {
+            parkingLot(lot);
+        }
+
+        // Przejścia piesze między klatkami, przystankiem i parkingami.
+        Texture paving = Textures.get(Textures.Kind.PAVEMENT);
+        visualTexRotated(26f, 0.025f, 32f, 30f, 0.028f, 1.7f, paving, 1.5f, 1.5f, Color.WHITE, -18f);
+        visualTexRotated(75f, 0.025f, 43f, 27f, 0.028f, 1.65f, paving, 1.5f, 1.5f, Color.WHITE, 24f);
+        visualTexRotated(139f, 0.025f, 57f, 34f, 0.028f, 1.65f, paving, 1.5f, 1.5f, Color.WHITE, -13f);
+        visualTexRotated(211f, 0.025f, 80f, 31f, 0.028f, 1.65f, paving, 1.5f, 1.5f, Color.WHITE, 25f);
+
+        // Niskie żywopłoty oddzielają parkingi i chodniki od trawników.
+        visualRotated(5f, 0.42f, -10f, 25f, 0.78f, 0.65f,
+                new Color(0.25f, 0.39f, 0.20f, 1f), -10f);
+        visualRotated(119f, 0.42f, -17f, 22f, 0.78f, 0.65f,
+                new Color(0.25f, 0.39f, 0.20f, 1f), 7f);
+        visualRotated(184f, 0.42f, 59f, 24f, 0.78f, 0.65f,
+                new Color(0.25f, 0.39f, 0.20f, 1f), -8f);
+        visualRotated(274f, 0.42f, 38f, 20f, 0.78f, 0.65f,
+                new Color(0.25f, 0.39f, 0.20f, 1f), 6f);
+
+        // Kilka grup drzew i ławek w prawdziwych wnętrzach kwartałów.
+        float[][] trees = {
+                {-17f, -28f, 0.88f}, {-2f, -16f, 0.82f}, {12f, -46f, 0.90f},
+                {52f, -28f, 0.86f}, {69f, -50f, 0.92f}, {100f, -18f, 0.82f},
+                {187f, -18f, 0.86f}, {207f, -49f, 0.90f}, {278f, -20f, 0.88f},
+                {13f, 49f, 0.90f}, {48f, 60f, 0.84f}, {95f, 48f, 0.88f},
+                {174f, 78f, 0.92f}, {195f, 90f, 0.82f}, {270f, 68f, 0.88f},
+                {22f, 123f, 0.80f}, {224f, 132f, 0.84f}
+        };
+        for (float[] p : trees) {
+            if (!Michalow.onBlock(p[0], p[1], 1f) && !Michalow.onStreet(p[0], p[1], 1f)) {
+                tree(p[0], p[1], p[2]);
+            }
+        }
+        bench(34f, 42f);
+        bench(114f, -21f);
+        bench(197f, 78f);
+        bench(257f, -13f);
+    }
+
+    /** Parking z liniami stanowisk; każdy znak i obrys jest zgodny z kątem zatoki. */
+    private void parkingLot(Michalow.ParkingLot lot) {
+        visualTexRotated(lot.x, 0.024f, lot.z, lot.w, 0.028f, lot.d,
+                Textures.get(Textures.Kind.ASPHALT), 4f, 4f,
+                new Color(0.62f, 0.62f, 0.60f, 1f), lot.yawDeg);
+        float step = lot.w / Math.max(1, lot.spaces);
+        for (int i = 0; i <= lot.spaces; i++) {
+            float localX = -lot.w / 2f + i * step;
+            float[] line = estateRoadPoint(lot.x, lot.z, localX, 0f, lot.yawDeg);
+            visualRotated(line[0], 0.045f, line[1], 0.075f, 0.012f, lot.d - 1.4f,
+                    new Color(0.88f, 0.87f, 0.78f, 1f), lot.yawDeg);
+        }
+        // Krawężniki ograniczające parking.
+        for (int side = -1; side <= 1; side += 2) {
+            float[] edge = estateRoadPoint(lot.x, lot.z, 0f, side * lot.d / 2f, lot.yawDeg);
+            visualRotated(edge[0], 0.11f, edge[1], lot.w, 0.14f, 0.22f,
+                    new Color(0.70f, 0.70f, 0.66f, 1f), lot.yawDeg);
         }
     }
 
