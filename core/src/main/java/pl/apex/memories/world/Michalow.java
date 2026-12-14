@@ -259,9 +259,9 @@ public final class Michalow {
 
         // Parkingi między budynkami, zorientowane wzdłuż rzeczywistych zatok dojazdowych.
         parking(-16f, 8f, 15f, 37f, -3f, 9);
-        parking(89f, 57f, 16f, 28f, 6f, 8);
+        parking(118f, 99f, 16f, 28f, 6f, 8);
         parking(186f, -2f, 15f, 31f, -4f, 8);
-        parking(262f, 78f, 15f, 34f, 4f, 9);
+        parking(285f, 106f, 15f, 34f, 4f, 9);
         parking(42f, 129f, 17f, 20f, 0f, 6);
 
         // --- Królewska, strona południowa (nieparzyste; pod 1 stoi wieżowiec gracza) ---
