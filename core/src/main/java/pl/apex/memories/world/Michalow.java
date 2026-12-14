@@ -222,6 +222,9 @@ public final class Michalow {
                 180f, 40f, 207f, 40f, 215f, 40f, 240f, 38f,
                 290f, 38f, 330f, 38f);
 
+        path("Józefowska", 7f, RoadType.COLLECTOR,
+                260f, -146f, 254f, -126f, 248f, -104f, 244f, -91f, 240f, -80f);
+
         // --- Dojazdy osiedlowe: łuki i pętle odczytane z pełnego planu Michałowa ---
         path("Pętla zachodnia", 5.8f, RoadType.LOCAL,
                 -48f, -40f, -36f, -43f, -16f, -43f, -18f, -16f,
