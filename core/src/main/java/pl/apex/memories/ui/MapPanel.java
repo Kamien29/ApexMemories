@@ -129,19 +129,6 @@ public class MapPanel extends Panel {
             dot(b, car.x, car.z, 0.95f, 0.25f, 0.2f);
             dot(b, ctx.focusX(), ctx.focusZ(), 1f, 0.95f, 0.25f);
 
-            // nazwy ulic
-            for (Michalow.Street s : Michalow.STREETS) {
-                if ("dojazdowa".equals(s.name)) {
-                    continue;
-                }
-                ctx.ui.font.setColor(0.95f, 0.95f, 0.9f, 1f);
-                float mid = (s.from + s.to) / 2f;
-                if (s.horizontal) {
-                    ctx.ui.font.draw(b, s.name, px(mid) - s.name.length() * 3.4f, pz(s.pos) + 6f);
-                } else {
-                    ctx.ui.font.draw(b, s.name, px(s.pos) - s.name.length() * 3.4f, pz(mid) + 6f);
-                }
-            }
             ctx.ui.font.setColor(Color.WHITE);
             b.setColor(Color.WHITE);
         }
