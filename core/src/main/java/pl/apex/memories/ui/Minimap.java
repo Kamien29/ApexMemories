@@ -155,6 +155,16 @@ public final class Minimap {
             rotatedRect(sr, px, py, size, cx, cz, range, lot.x, lot.z, lot.w, lot.d, lot.yawDeg);
         }
 
+        // Pływalnia MOSiR Delfin i targowisko na osiedlu.
+        sr.setColor(0.43f, 0.58f, 0.66f, 1f);
+        rect(sr, px, py, size, cx, cz, range,
+                Michalow.POOL_X - 20f, Michalow.POOL_Z - 12f,
+                Michalow.POOL_X + 20f, Michalow.POOL_Z + 12f);
+        sr.setColor(0.72f, 0.60f, 0.42f, 1f);
+        rect(sr, px, py, size, cx, cz, range,
+                Michalow.TARGOWISKO_X - 22f, Michalow.TARGOWISKO_Z - 14f,
+                Michalow.TARGOWISKO_X + 22f, Michalow.TARGOWISKO_Z + 14f);
+
         // ulice
         for (Michalow.Street s : Michalow.STREETS) {
             sr.setColor(s.main ? 0.40f : 0.33f, s.main ? 0.40f : 0.33f, 0.36f, 1f);
