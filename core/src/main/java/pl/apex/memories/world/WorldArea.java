@@ -1008,6 +1008,7 @@ public class WorldArea extends Area {
     @Override
     protected void updateExtra(GameContext c, float dt) {
         CarState car = c.state.car;
+        car.normalize();
         // siedząc w środku nie rysujemy karoserii: kamera jest w jej wnętrzu i zasłaniała cały obraz
         carVisible = car.mechanicReadyDay < 0 && !c.driving;
         carX = car.x;
