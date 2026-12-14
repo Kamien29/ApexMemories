@@ -1,0 +1,80 @@
+name: Extract Michałów OSM reference
+
+on:
+  push:
+    branches:
+      - feat/driving-crime-neighbors-and-shop-fixes
+    paths:
+      - ".github/workflows/osm-extract.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch Michałów highway and footprint geometry from OpenStreetMap
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json
+          import time
+          import urllib.parse
+          import urllib.request
+
+          south, west, north, east = 51.413, 21.120, 51.454, 21.188
+          bbox = f"{south},{west},{north},{east}"
+          query = f"""[out:json][timeout:180];
+          (
+            way["highway"]({bbox});
+            way["building"]({bbox});
+            way["landuse"]({bbox});
+            way["leisure"]({bbox});
+            way["natural"]({bbox});
+            relation["highway"]({bbox});
+            relation["landuse"]({bbox});
+            relation["leisure"]({bbox});
+          );
+          out body geom;"""
+          endpoints = [
+              "https://overpass-api.de/api/interpreter",
+              "https://overpass.kumi.systems/api/interpreter",
+              "https://overpass.private.coffee/api/interpreter",
+          ]
+          payload = urllib.parse.urlencode({"data": query}).encode("utf-8")
+          last_error = None
+          for endpoint in endpoints:
+              for attempt in range(2):
+                  try:
+                      request = urllib.request.Request(
+                          endpoint, data=payload,
+                          headers={"User-Agent": "ApexMemories-map-research/1.0 (OpenStreetMap data extract)",
+                                   "Content-Type": "application/x-www-form-urlencoded"},
+                          method="POST")
+                      with urllib.request.urlopen(request, timeout=220) as response:
+                          raw = response.read()
+                      data = json.loads(raw)
+                      with open("michalow-osm.json", "w", encoding="utf-8") as output:
+                          json.dump(data, output, ensure_ascii=False, separators=(",", ":"))
+                      print("OSM_EXTRACT_OK elements=" + str(len(data.get("elements", []))))
+                      print("OSM_BBOX=" + bbox)
+                      print("OSM_EXTRACT_BYTES=" + str(len(raw)))
+                      raise SystemExit(0)
+                  except SystemExit:
+                      raise
+                  except Exception as error:
+                      last_error = error
+                      print(f"OSM endpoint retry {endpoint} #{attempt + 1}: {error}")
+                      time.sleep(3)
+          raise SystemExit("All OSM endpoints failed: " + str(last_error))
+          PY
+
+      - name: Upload source geometry
+        uses: actions/upload-artifact@v4
+        with:
+          name: michalow-osm-reference
+          path: michalow-osm.json
+          if-no-files-found: error
+          retention-days: 7
