@@ -341,6 +341,7 @@ public class WorldArea extends Area {
         estate();
         estateCourtyards();
         landmarks();
+        poolAndMarketplace();
         marketSquare();
         raceStartLine();
         scenery();
@@ -918,6 +919,68 @@ public class WorldArea extends Area {
         visual(px + 1f, 1.3f, pz, 0.5f, 0.08f, 0.9f, 0x6A4A2A);
         visualTex(px, 0.04f, pz + 5f, 8f, 0.02f, 6f, Textures.get(Textures.Kind.DIRT), 2f, 2f,
                 new Color(1f, 0.95f, 0.72f, 1f));
+    }
+
+    /** Pływalnia Delfin przy Piastowskiej 17 oraz pobliskie targowisko osiedlowe. */
+    private void poolAndMarketplace() {
+        float px = Michalow.POOL_X;
+        float pz = Michalow.POOL_Z;
+        // Hala krytej pływalni z wysokim dachem, pasem okien i dużą bryłą sportową.
+        solidTex(px, 3.45f, pz, 39f, 6.9f, 23f, Textures.get(Textures.Kind.PANEL), 2.8f, 2.8f,
+                new Color(0.82f, 0.82f, 0.77f, 1f));
+        visualTex(px, 7.05f, pz, 39.8f, 0.32f, 23.8f, Textures.get(Textures.Kind.ROOF), 2f, 2f, Color.WHITE);
+        // Duże przeszklenie hali pływackiej od strony dojścia.
+        for (int i = 0; i < 7; i++) {
+            float wx = px - 15f + i * 5f;
+            visual(wx, 3.8f, pz + 11.62f, 3.8f, 2.8f, 0.08f, 0x7294A0);
+            visual(wx, 3.8f, pz - 11.62f, 3.8f, 2.8f, 0.08f, 0x7294A0);
+        }
+        // Niebieska niecka widoczna za pasem okien, sześć torów po 25 m.
+        visual(px, 0.62f, pz, 29f, 0.08f, 13f, 0x3E91A8);
+        for (int i = -2; i <= 3; i++) {
+            visual(px - 12f + i * 4.8f, 0.68f, pz, 0.055f, 0.012f, 12.2f, 0xE8E6D8);
+        }
+        // Wejście i napis nad drzwiami.
+        visual(px, 1.65f, pz + 11.75f, 3.4f, 2.8f, 0.12f, 0x4A5960);
+        signBoard(px, 6.0f, pz + 11.85f, 10.5f, 1.0f, 0.16f,
+                Textures.sign("MOSiR DELFIN", 0x2E6684), -1);
+        visualTex(px, 0.025f, pz + 17f, 34f, 0.025f, 7f,
+                Textures.get(Textures.Kind.PAVEMENT), 2f, 2f, Color.WHITE);
+        // Ogrodzenie i parking przed halą.
+        for (int i = 0; i < 8; i++) {
+            float x = px - 22f + i * 6.2f;
+            visual(x, 0.8f, pz + 20f, 0.08f, 1.6f, 0.08f, 0x6A7478);
+        }
+        visualTexRotated(px + 23f, 0.025f, pz + 5f, 12f, 0.03f, 22f,
+                Textures.get(Textures.Kind.ASPHALT), 3f, 3f, Color.WHITE, -2f);
+
+        // Targowisko osiedlowe Michałów: otwarty plac z kramami, daszkami i przejściami.
+        float tx = Michalow.TARGOWISKO_X;
+        float tz = Michalow.TARGOWISKO_Z;
+        visualTex(tx, 0.025f, tz, 43f, 0.03f, 28f, Textures.get(Textures.Kind.PAVEMENT), 3f, 3f,
+                new Color(0.84f, 0.81f, 0.72f, 1f));
+        for (int row = 0; row < 2; row++) {
+            for (int stall = 0; stall < 5; stall++) {
+                float x = tx - 16f + stall * 8f;
+                float z = tz - 6.5f + row * 13f;
+                visual(x, 1.15f, z, 5.4f, 2.1f, 3.2f, row == 0 ? 0xD5C9AE : 0xC8D0BA);
+                visual(x, 2.28f, z, 5.9f, 0.18f, 3.7f,
+                        ((stall + row) % 2 == 0) ? 0x9E4939 : 0x3E687E);
+                // Skrzynki i pojemniki z towarem na ladach.
+                for (int crate = -1; crate <= 1; crate++) {
+                    visual(x + crate * 1.35f, 0.78f, z, 0.9f, 0.45f, 0.72f,
+                            crate == 0 ? 0x8A6840 : 0x6E7740);
+                }
+            }
+        }
+        signBoard(tx, 2.9f, tz - 15f, 12f, 0.9f, 0.15f,
+                Textures.sign("TARGOWISKO MICHAŁÓW", 0x435A44), 1);
+        for (int i = 0; i < 5; i++) {
+            lamp(tx - 20f + i * 10f, tz + 15f, 180f);
+        }
+        for (int i = 0; i < 3; i++) {
+            bench(tx - 13f + i * 13f, tz + 17f);
+        }
     }
 
     private void boisko(float x, float z) {
