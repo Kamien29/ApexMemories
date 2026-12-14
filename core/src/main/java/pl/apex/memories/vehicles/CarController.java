@@ -179,6 +179,22 @@ public class CarController {
         return gear == -1;
     }
 
+    public void setAutomatic(boolean enabled) {
+        if (enabled == autoGearbox) {
+            return;
+        }
+        if (enabled) {
+            // D jest domyślnym trybem automatu. Wsteczny wybiera się osobno na postoju.
+            gear = 1;
+            reverseHold = 0f;
+        } else if (gear < 1) {
+            gear = 1;
+        }
+        autoGearbox = enabled;
+        clutch = enabled ? 1f : 0f;
+        shiftCooldown = 0.25f;
+    }
+
     /** Próba odpalenia: akumulator, instalacja i układ paliwowy decydują, czy zapali. */
     public boolean tryStart(GameContext ctx) {
         CarState car = ctx.state.car;
