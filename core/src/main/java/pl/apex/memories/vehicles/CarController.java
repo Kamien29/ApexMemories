@@ -157,6 +157,28 @@ public class CarController {
         }
     }
 
+    /**
+     * W automacie wybiera kierunek jazdy (D/R). Zmiana jest dozwolona dopiero po zatrzymaniu,
+     * żeby przypadkowe dotknięcie przycisku nie wrzuciło wstecznego przy dużej prędkości.
+     */
+    public boolean toggleAutomaticDirection() {
+        if (!autoGearbox || Math.abs(vx) > 0.45f || Math.abs(vy) > 0.6f) {
+            return false;
+        }
+        gear = gear == -1 ? 1 : -1;
+        throttle = 0f;
+        brake = 0f;
+        drivePedal = 0f;
+        brakePedal = 0f;
+        clutch = 1f;
+        shiftCooldown = 0.18f;
+        return true;
+    }
+
+    public boolean isReverseSelected() {
+        return gear == -1;
+    }
+
     /** Próba odpalenia: akumulator, instalacja i układ paliwowy decydują, czy zapali. */
     public boolean tryStart(GameContext ctx) {
         CarState car = ctx.state.car;
@@ -198,14 +220,31 @@ public class CarController {
     // --- krok symulacji ---
 
     public void update(GameContext ctx, CollisionWorld world, float dt) {
-        CarState car = ctx.state.car;
-        // zgodność ze starym sterowaniem: throttleInput dodatni = gaz, ujemny = hamulec
+        // Zgodność ze starym sterowaniem: throttleInput dodatni = gaz, ujemny = hamulec.
         if (throttleInput > 0.02f) {
             throttle = Math.max(throttle, throttleInput);
         } else if (throttleInput < -0.02f) {
             brake = Math.max(brake, -throttleInput);
         }
+        throttleInput = 0f;
+        throttle = MathUtils.clamp(throttle, 0f, 1f);
+        brake = MathUtils.clamp(brake, 0f, 1f);
+        handbrake = MathUtils.clamp(handbrake, 0f, 1f);
 
+        if (!(dt > 0f) || Float.isInfinite(dt) || Float.isNaN(dt)) {
+            return;
+        }
+        // Stały krok ogranicza poślizg numeryczny po spadku FPS i na wolniejszych telefonach.
+        float frameDt = Math.min(dt, 0.25f);
+        int steps = Math.max(1, (int) Math.ceil(frameDt / (1f / 60f)));
+        float stepDt = frameDt / steps;
+        for (int i = 0; i < steps; i++) {
+            updateStep(ctx, world, stepDt);
+        }
+    }
+
+    private void updateStep(GameContext ctx, CollisionWorld world, float dt) {
+        CarState car = ctx.state.car;
         float eng = car.eff(CarPart.ENGINE);
         float gbx = car.eff(CarPart.GEARBOX);
         float clu = car.eff(CarPart.CLUTCH);
@@ -219,24 +258,11 @@ public class CarController {
         crashCooldown = Math.max(0f, crashCooldown - dt);
         warnCooldown = Math.max(0f, warnCooldown - dt);
 
-        // automat: przytrzymany hamulec na postoju wrzuca wsteczny, gaz wraca na jedynkę
+        // D/R jest wybierane osobnym przyciskiem, a gaz i hamulec mają zawsze tę samą logikę.
+        // Zapobiegało to staremu zachowaniu, w którym automat wymagał trzymania hamulca, by cofać.
         float vxAbs = Math.abs(vx);
-        if (autoGearbox && car.engineOn) {
-            if (gear != -1 && vxAbs < 0.4f && brake > 0.5f) {
-                reverseHold += dt;
-                if (reverseHold > 0.5f) {
-                    gear = -1;
-                    reverseHold = 0f;
-                }
-            } else if (gear == -1 && vxAbs < 0.4f && throttle > 0.5f) {
-                gear = 1;
-                reverseHold = 0f;
-            } else if (vxAbs > 1f || brake < 0.1f) {
-                reverseHold = 0f;
-            }
-        }
-        drivePedal = gear == -1 ? brake : throttle;
-        brakePedal = gear == -1 ? throttle : brake;
+        drivePedal = throttle;
+        brakePedal = brake;
 
         steer += (steerInput * MAX_STEER - steer) * Math.min(1f, dt * 7f);
         float delta = -steer / (1f + Math.abs(vx) * 0.045f);
@@ -252,7 +278,16 @@ public class CarController {
             float free = IDLE_RPM + drivePedal * (REDLINE - IDLE_RPM);
             rpm += (free - rpm) * Math.min(1f, dt * 3.4f);
             clutch = 0f;
+        } else if (autoGearbox) {
+            // Automat ma konwerter momentu: silnik nie gaśnie na światłach, a auto pełznie na jałowym.
+            clutch = 1f;
+            float free = IDLE_RPM + drivePedal * 900f;
+            float coupling = MathUtils.clamp(vxAbs / 3.2f, 0f, 0.82f);
+            float target = MathUtils.lerp(Math.max(IDLE_RPM, free),
+                    Math.max(wheelRpm, IDLE_RPM * 0.72f), coupling);
+            rpm += (target - rpm) * Math.min(1f, dt * 5.5f);
         } else {
+            // Manual: sprzęgło angażuje się stopniowo i można zdławić silnik przy ruszaniu.
             clutch += (1f - clutch) * Math.min(1f, dt * 2.4f * (0.4f + 0.6f * clu));
             float locked = Math.max(wheelRpm, 0f);
             float free = IDLE_RPM + drivePedal * 900f;
@@ -271,7 +306,12 @@ public class CarController {
         float drive = 0f;
         if (car.engineOn && ratio != 0f && car.fuel > 0f) {
             float torque = torqueAt(rpm) * Math.max(drivePedal, 0.055f) * (0.35f + 0.65f * eng);
-            float engage = MathUtils.clamp((rpm - 420f) / 380f, 0f, 1f) * (0.3f + 0.7f * clu) * clutch;
+            float engage = MathUtils.clamp((rpm - 420f) / 380f, 0f, 1f);
+            if (!autoGearbox) {
+                engage *= (0.3f + 0.7f * clu) * clutch;
+            } else if (shiftCooldown > 0f) {
+                engage *= 0.82f; // krótka przerwa momentu przy automatycznej zmianie biegu
+            }
             drive = torque * Math.abs(ratio) * FINAL_DRIVE * (0.75f + 0.2f * gbx) / WHEEL_R * engage;
             drive *= ratio < 0f ? -1f : 1f;
         }
@@ -282,9 +322,9 @@ public class CarController {
 
         // automat: zmienia bieg jak kierowca, który słucha silnika
         if (autoGearbox && car.engineOn && gear > 0 && shiftCooldown <= 0f) {
-            if (rpm > 4100f && gear < 5) {
+            if (rpm > 4450f && gear < 5) {
                 shiftUp();
-            } else if (rpm < 1450f && gear > 1) {
+            } else if (rpm < 1650f && gear > 1) {
                 shiftDown();
             }
         }
