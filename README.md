@@ -4,9 +4,10 @@ Realistyczny symulator życia, muzyki i mechaniki. Radom, osiedle **Michałów**
 Mieszkasz z rodzicami na parterze wieżowca przy **Królewskiej 1**.
 Java + LibGDX 1.12.1, Android Studio. Bez Unity i bez C#.
 
-> **Stan builda (14 grudnia 2026):** GitHub Actions zaliczył `:core:test` oraz
-> `:android:assembleDebug` na JDK 17, Gradle 8.2 i Android SDK 34. Ostatni run #18 zakończył się
-> `BUILD SUCCESSFUL`; nadal zalecany jest test całej rozgrywki na emulatorze lub telefonie.
+> **Stan builda (14 grudnia 2026):** commit `cf7e960bf4df31fe33486ab4e8e4bce115a0e7e3`
+> przeszedł GitHub Actions run #87: `:core:test`, `:android:assembleDebug` i upload APK.
+> Artefakt `ApexMemories-debug-apk` jest dostępny do 28 grudnia 2026. Nadal potrzebny jest
+> test wizualny całej rozgrywki na emulatorze lub telefonie.
 >
 > **Rozpakuj do pustego folderu.** Z `core` zniknęły klasy z poprzednich wersji
 > (`HomeArea`, `StreetArea`, `AreaManager`, `Doors`) — rozpakowanie na stary folder je zostawi i kompilacja padnie.
@@ -18,10 +19,11 @@ Java + LibGDX 1.12.1, Android Studio. Bez Unity i bez C#.
 > warstwy tekstowej i bez nazw ulic w czytelnej skali — nie dało się z niego nic odczytać ponad to, co już
 > było na OSM. Zdjęcie lotnicze posłużyło za wzór dla rzędów bloków, parkingów i podwórek.
 >
-> **Dwie rzeczy są świadomie nie 1:1** (opisane w `world/Michalow.java`): odległości są ściśnięte mniej więcej
-> dwukrotnie (świat ma ok. 700 × 525 m zamiast ok. 1,5 × 1 km), a siatka ulic jest obrócona do osi świata —
-> prawdziwe osiedle leży ukośnie. Sklepy są z 2002 r. (Społem, kiosk Ruchu, CPN), a nie te, które stoją tam
-> dziś na planie (Biedronka, Żabka, M Park).
+> **Mapa nie jest jeszcze pełnym GIS 1:1.** Michałów jest zbudowany z ręcznie opisanych odcinków ulic,
+> bloków i punktów orientacyjnych. W v14 świat rozszerzono do ok. 620 × 1120 m, dodając stylizowane
+> dojście do centrum i Rynek. Odległości nadal są skompresowane, a ulice uproszczone i wyprostowane do osi
+> świata, zamiast odtwarzać wszystkie zakręty i położenie budynków z OSM. Sklepy są osadzone w 2002 r.
+> (Społem, kiosk Ruchu, CPN), a nie odpowiadają dzisiejszym szyldom (Biedronka, Żabka, M Park).
 
 
 ## Co poprawione w v14
