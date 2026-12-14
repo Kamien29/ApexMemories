@@ -23,7 +23,7 @@ public class MichalowGeometryTest {
         String[] required = {
                 "Warszawska", "Piastowska", "Królowej Jadwigi", "Królewska",
                 "Władysława Łokietka", "Jana III Sobieskiego", "Stanisława Żółkiewskiego",
-                "Mieszka I", "Jagiellońska", "Warszawska do śródmieścia",
+                "Mieszka I", "Jagiellońska", "Józefowska", "Warszawska do śródmieścia",
                 "Malczewskiego", "25 Czerwca", "Reja", "Rwańska", "Rynek"
         };
         Set<String> names = new HashSet<String>();
