@@ -40,6 +40,32 @@ public final class Minimap {
         return true;
     }
 
+    /** Obracany prostokąt z rzutu budynku lub skweru. */
+    private static void rotatedRect(ShapeRenderer sr, float px, float py, float size, float cx, float cz,
+                                    float range, float wx, float wz, float w, float d, float yawDeg) {
+        float sx = px + (wx - cx) / range * size * 0.5f + size * 0.5f;
+        float sy = py - (wz - cz) / range * size * 0.5f + size * 0.5f;
+        float sw = w / range * size * 0.5f;
+        float sh = d / range * size * 0.5f;
+        sr.rect(sx - sw / 2f, sy - sh / 2f, sw, sh, sw / 2f, sh / 2f, -yawDeg);
+    }
+
+    /** Odcinek drogi wewnętrznej rysowany z tym samym kątem co na świecie 3D. */
+    private static void roadSegment(ShapeRenderer sr, float px, float py, float size, float cx, float cz,
+                                    float range, Michalow.RoadSegment road) {
+        float x1 = px + (road.x1 - cx) / range * size * 0.5f + size * 0.5f;
+        float y1 = py - (road.z1 - cz) / range * size * 0.5f + size * 0.5f;
+        float x2 = px + (road.x2 - cx) / range * size * 0.5f + size * 0.5f;
+        float y2 = py - (road.z2 - cz) / range * size * 0.5f + size * 0.5f;
+        float dx = x2 - x1;
+        float dy = y2 - y1;
+        float length = (float) Math.sqrt(dx * dx + dy * dy);
+        float width = road.width / range * size * 0.5f;
+        sr.rect((x1 + x2) / 2f - length / 2f, (y1 + y2) / 2f - width / 2f,
+                length, width, length / 2f, width / 2f,
+                (float) Math.atan2(dy, dx) * MathUtils.radiansToDegrees);
+    }
+
     /** Tła i kształty (ShapeRenderer w trybie Filled). */
     public static void draw(ShapeRenderer sr, GameContext ctx, float px, float py, float size, float range) {
         float cx = ctx.focusX();
@@ -60,6 +86,16 @@ public final class Minimap {
         rect(sr, px, py, size, cx, cz, range, Michalow.PARK_X - 32f, Michalow.PARK_Z - 23f,
                 Michalow.PARK_X + 32f, Michalow.PARK_Z + 23f);
 
+        // Trawniki i parkingi między blokami.
+        sr.setColor(0.48f, 0.64f, 0.39f, 1f);
+        for (Michalow.GreenPatch patch : Michalow.GREEN_PATCHES) {
+            rotatedRect(sr, px, py, size, cx, cz, range, patch.x, patch.z, patch.w, patch.d, patch.yawDeg);
+        }
+        sr.setColor(0.45f, 0.46f, 0.43f, 1f);
+        for (Michalow.ParkingLot lot : Michalow.PARKING_LOTS) {
+            rotatedRect(sr, px, py, size, cx, cz, range, lot.x, lot.z, lot.w, lot.d, lot.yawDeg);
+        }
+
         // ulice
         for (Michalow.Street s : Michalow.STREETS) {
             sr.setColor(s.main ? 0.40f : 0.33f, s.main ? 0.40f : 0.33f, 0.36f, 1f);
@@ -71,10 +107,15 @@ public final class Minimap {
                 rect(sr, px, py, size, cx, cz, range, s.pos - s.width / 2f, from, s.pos + s.width / 2f, to);
             }
         }
-        // bloki
+        // Drogi dojazdowe i łuki między kwartałami.
+        sr.setColor(0.35f, 0.36f, 0.34f, 1f);
+        for (Michalow.RoadSegment road : Michalow.ESTATE_ROADS) {
+            roadSegment(sr, px, py, size, cx, cz, range, road);
+        }
+        // Bloki z zachowanym kątem ustawienia.
         sr.setColor(0.52f, 0.47f, 0.42f, 1f);
         for (Michalow.Block b : Michalow.BLOCKS) {
-            rect(sr, px, py, size, cx, cz, range, b.x - b.w / 2f, b.z - b.d / 2f, b.x + b.w / 2f, b.z + b.d / 2f);
+            rotatedRect(sr, px, py, size, cx, cz, range, b.x, b.z, b.w, b.d, b.yawDeg);
         }
         // miejsca, do których się wchodzi
         sr.setColor(0.92f, 0.76f, 0.30f, 1f);
