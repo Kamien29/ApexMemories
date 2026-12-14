@@ -15,6 +15,9 @@ import pl.apex.memories.world.WorldArea;
  * i cel nawigacji. Rysowana z tych samych danych, z których zbudowany jest świat.
  */
 public final class Minimap {
+    private static final float[] POLY_A = new float[32];
+    private static final float[] POLY_B = new float[32];
+
     private Minimap() {
     }
 
@@ -40,22 +43,61 @@ public final class Minimap {
         return true;
     }
 
-    /** Obracany czworokąt złożony z wierzchołków, zgodny z ShapeRenderer LibGDX. */
+    /** Clipping jednego boku wielokąta do granicy minimapy (Sutherland–Hodgman). */
+    private static int clipEdge(float[] input, int count, float[] output, int axis,
+                                float boundary, boolean keepGreater) {
+        if (count == 0) return 0;
+        int out = 0;
+        int previous = count - 1;
+        float px = input[previous * 2];
+        float py = input[previous * 2 + 1];
+        float pv = axis == 0 ? px : py;
+        boolean pInside = keepGreater ? pv >= boundary : pv <= boundary;
+        for (int i = 0; i < count; i++) {
+            float x = input[i * 2];
+            float y = input[i * 2 + 1];
+            float value = axis == 0 ? x : y;
+            boolean inside = keepGreater ? value >= boundary : value <= boundary;
+            if (inside != pInside) {
+                float cv = value;
+                float t = (boundary - pv) / (cv - pv);
+                output[out * 2] = px + (x - px) * t;
+                output[out * 2 + 1] = py + (y - py) * t;
+                out++;
+            }
+            if (inside) {
+                output[out * 2] = x;
+                output[out * 2 + 1] = y;
+                out++;
+            }
+            px = x;
+            py = y;
+            pv = value;
+            pInside = inside;
+        }
+        return out;
+    }
+
+    /** Rysuje obrócony wielokąt, ale nie pozwala mu wyjść poza kwadrat minimapy. */
     private static void polygonRect(ShapeRenderer sr, float cx, float cy, float width, float height,
-                                    float angleDeg) {
+                                    float angleDeg, float clipX, float clipY, float clipSize) {
         float rad = angleDeg * MathUtils.degreesToRadians;
         float c = MathUtils.cos(rad);
         float sn = MathUtils.sin(rad);
         float hx = width * 0.5f;
         float hy = height * 0.5f;
-        float[] vertices = new float[8];
         float[] lx = {-hx, hx, hx, -hx};
         float[] ly = {-hy, -hy, hy, hy};
         for (int i = 0; i < 4; i++) {
-            vertices[i * 2] = cx + lx[i] * c - ly[i] * sn;
-            vertices[i * 2 + 1] = cy + lx[i] * sn + ly[i] * c;
+            POLY_A[i * 2] = cx + lx[i] * c - ly[i] * sn;
+            POLY_A[i * 2 + 1] = cy + lx[i] * sn + ly[i] * c;
         }
-        sr.polygon(vertices, 0, vertices.length);
+        int count = 4;
+        count = clipEdge(POLY_A, count, POLY_B, 0, clipX, true);
+        count = clipEdge(POLY_B, count, POLY_A, 0, clipX + clipSize, false);
+        count = clipEdge(POLY_A, count, POLY_B, 1, clipY, true);
+        count = clipEdge(POLY_B, count, POLY_A, 1, clipY + clipSize, false);
+        if (count >= 3) sr.polygon(POLY_A, 0, count * 2);
     }
 
     /** Obracany prostokąt z rzutu budynku lub skweru. */
@@ -65,7 +107,7 @@ public final class Minimap {
         float sy = py - (wz - cz) / range * size * 0.5f + size * 0.5f;
         float sw = w / range * size * 0.5f;
         float sh = d / range * size * 0.5f;
-        polygonRect(sr, sx, sy, sw, sh, -yawDeg);
+        polygonRect(sr, sx, sy, sw, sh, -yawDeg, px, py, size);
     }
 
     /** Odcinek drogi wewnętrznej rysowany z tym samym kątem co na świecie 3D. */
@@ -80,7 +122,7 @@ public final class Minimap {
         float length = (float) Math.sqrt(dx * dx + dy * dy);
         float width = road.width / range * size * 0.5f;
         polygonRect(sr, (x1 + x2) * 0.5f, (y1 + y2) * 0.5f,
-                length, width, (float) Math.atan2(dy, dx) * MathUtils.radiansToDegrees);
+                length, width, (float) Math.atan2(dy, dx) * MathUtils.radiansToDegrees, px, py, size);
     }
 
     /** Tła i kształty (ShapeRenderer w trybie Filled). */
