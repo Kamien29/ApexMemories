@@ -275,8 +275,8 @@ public final class Michalow {
         path("Dojezd do Piastowskiej", 5.5f, RoadType.LOCAL,
                 230f, -153f, 230f, -139f, 244f, -166f, 260f, -168f, 276f, -158f);
         path("Wschodni łącznik", 5f, RoadType.LOCAL,
-                250f, -80f, 266f, -67f, 289f, -58f, 310f, -40f,
-                320f, -25f, 330f, -10f);
+                250f, -80f, 266f, -67f, 289f, -58f, 300f, -50f,
+                310f, -40f, 300f, -40f, 292f, -30f, 292f, -10f, 330f, -10f);
         path("Pętla północna", 5.2f, RoadType.LOCAL,
                 50f, -151f, 15f, -150f, 8f, -130f, 5f, -112f,
                 5f, -95f, 35f, -84f, 70f, -84f, 110f, -84f,
@@ -310,7 +310,7 @@ public final class Michalow {
         path("Alejka południowa zachodnia", 2f, RoadType.FOOTWAY,
                 70f, 88f, 76f, 85f, 100f, 84f, 119f, 88f);
         path("Alejka południowa wschodnia", 2f, RoadType.FOOTWAY,
-                181f, 114f, 212f, 113f, 234f, 97f, 248f, 76f);
+                181f, 111f, 212f, 107f, 234f, 91f, 248f, 70f);
         path("Alejka szkolna Piastowska", 2.2f, RoadType.FOOTWAY,
                 190f, -161f, 212f, -145f, 230f, -136f, 242f, -130f);
 
