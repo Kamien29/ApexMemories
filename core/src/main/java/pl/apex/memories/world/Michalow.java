@@ -86,8 +86,15 @@ public final class Michalow {
         public final int entranceSide;
         /** Balkony i detale (tylko przy ulicach, po których się chodzi). */
         public final boolean detailed;
+        /** Obrót rzutu budynku w stopniach, potrzebny dla skośnych pierzei i długich bloków. */
+        public final float yawDeg;
 
         Block(float x, float z, float w, float d, int storeys, int tint, String number, int entranceSide, boolean detailed) {
+            this(x, z, w, d, storeys, tint, number, entranceSide, detailed, 0f);
+        }
+
+        Block(float x, float z, float w, float d, int storeys, int tint, String number,
+              int entranceSide, boolean detailed, float yawDeg) {
             this.x = x;
             this.z = z;
             this.w = w;
@@ -97,10 +104,42 @@ public final class Michalow {
             this.number = number;
             this.entranceSide = entranceSide;
             this.detailed = detailed;
+            this.yawDeg = yawDeg;
         }
     }
 
     public static final ArrayList<Street> STREETS = new ArrayList<Street>();
+
+    /** Drogi wewnętrzne osiedla: odcinki łączone w łamane o miękkich łukach. */
+    public static final class RoadSegment {
+        public final float x1, z1, x2, z2, width;
+        public final boolean main;
+        RoadSegment(float x1, float z1, float x2, float z2, float width, boolean main) {
+            this.x1 = x1; this.z1 = z1; this.x2 = x2; this.z2 = z2;
+            this.width = width; this.main = main;
+        }
+    }
+
+    /** Zielone wnętrza kwartałów i niewielkie skwery pomiędzy blokami. */
+    public static final class GreenPatch {
+        public final float x, z, w, d, yawDeg;
+        GreenPatch(float x, float z, float w, float d, float yawDeg) {
+            this.x = x; this.z = z; this.w = w; this.d = d; this.yawDeg = yawDeg;
+        }
+    }
+
+    /** Otwarty parking osiedlowy z wyznaczonymi miejscami. */
+    public static final class ParkingLot {
+        public final float x, z, w, d, yawDeg;
+        public final int spaces;
+        ParkingLot(float x, float z, float w, float d, float yawDeg, int spaces) {
+            this.x = x; this.z = z; this.w = w; this.d = d; this.yawDeg = yawDeg; this.spaces = spaces;
+        }
+    }
+
+    public static final ArrayList<RoadSegment> ESTATE_ROADS = new ArrayList<RoadSegment>();
+    public static final ArrayList<GreenPatch> GREEN_PATCHES = new ArrayList<GreenPatch>();
+    public static final ArrayList<ParkingLot> PARKING_LOTS = new ArrayList<ParkingLot>();
     public static final ArrayList<Block> BLOCKS = new ArrayList<Block>();
 
     private static final int[] TINTS = {0xF2EADA, 0xE6E2EE, 0xEFE8D4, 0xE2EDE2, 0xF0E2D6, 0xE8E8E0};
@@ -111,6 +150,23 @@ public final class Michalow {
 
     private static void block(float x, float z, float w, float d, int storeys, int tint, String number, int side, boolean detailed) {
         BLOCKS.add(new Block(x, z, w, d, storeys, tint, number, side, detailed));
+    }
+
+    private static void block(float x, float z, float w, float d, int storeys, int tint,
+                              String number, int side, boolean detailed, float yawDeg) {
+        BLOCKS.add(new Block(x, z, w, d, storeys, tint, number, side, detailed, yawDeg));
+    }
+
+    private static void road(float x1, float z1, float x2, float z2, float width, boolean main) {
+        ESTATE_ROADS.add(new RoadSegment(x1, z1, x2, z2, width, main));
+    }
+
+    private static void green(float x, float z, float w, float d, float yawDeg) {
+        GREEN_PATCHES.add(new GreenPatch(x, z, w, d, yawDeg));
+    }
+
+    private static void parking(float x, float z, float w, float d, float yawDeg, int spaces) {
+        PARKING_LOTS.add(new ParkingLot(x, z, w, d, yawDeg, spaces));
     }
 
     private static void row(float x0, float z, int count, float w, float d, int storeys, int side, boolean detailed, int seed) {
@@ -146,6 +202,67 @@ public final class Michalow {
         street("Reja", true, 824f, -246f, -118f, 8f, false);
         street("Rwańska", true, 900f, -236f, -130f, 8f, false);
         street("Rynek", true, 868f, -236f, -132f, 18f, false);
+
+        // Wewnętrzny układ Michałowa odtworzony z przekazanych zrzutów mapy:
+        // nie regularna kratka, ale krótkie łuki, łączniki, zatoki i drogi między podwórkami.
+        road(-36f, -43f, -14f, -40f, 5.8f, false);
+        road(-14f, -40f, 5f, -26f, 5.8f, false);
+        road(5f, -26f, 22f, -7f, 5.8f, false);
+        road(22f, -7f, 46f, 5f, 5.8f, false);
+        road(46f, 5f, 73f, 3f, 5.8f, false);
+        road(73f, 3f, 91f, -9f, 5.8f, false);
+        road(91f, -9f, 104f, -28f, 5.8f, false);
+
+        road(22f, 36f, 40f, 23f, 5.2f, false);
+        road(40f, 23f, 63f, 17f, 5.2f, false);
+        road(63f, 17f, 87f, 24f, 5.2f, false);
+        road(87f, 24f, 109f, 43f, 5.2f, false);
+        road(109f, 43f, 119f, 66f, 5.2f, false);
+
+        road(125f, -58f, 139f, -39f, 5.6f, false);
+        road(139f, -39f, 145f, -15f, 5.6f, false);
+        road(145f, -15f, 138f, 7f, 5.6f, false);
+        road(138f, 7f, 151f, 28f, 5.6f, false);
+        road(151f, 28f, 177f, 42f, 5.6f, false);
+        road(177f, 42f, 207f, 40f, 5.6f, false);
+        road(207f, 40f, 229f, 24f, 5.6f, false);
+        road(229f, 24f, 240f, 3f, 5.6f, false);
+
+        road(62f, 78f, 84f, 67f, 5.5f, false);
+        road(84f, 67f, 111f, 66f, 5.5f, false);
+        road(111f, 66f, 136f, 78f, 5.5f, false);
+        road(136f, 78f, 155f, 99f, 5.5f, false);
+        road(155f, 99f, 181f, 111f, 5.5f, false);
+        road(181f, 111f, 212f, 110f, 5.5f, false);
+        road(212f, 110f, 234f, 94f, 5.5f, false);
+        road(234f, 94f, 248f, 73f, 5.5f, false);
+
+        road(244f, -48f, 258f, -25f, 5.2f, false);
+        road(258f, -25f, 257f, 1f, 5.2f, false);
+        road(257f, 1f, 270f, 24f, 5.2f, false);
+        road(270f, 24f, 296f, 36f, 5.2f, false);
+
+        // Zieleń jest zorganizowana w kilka dużych trawników i wąskich pasów,
+        // a nie jako losowe drzewa w każdej wolnej komórce mapy.
+        green(-5f, -34f, 34f, 46f, -7f);
+        green(57f, -37f, 28f, 43f, 4f);
+        green(104f, -39f, 37f, 35f, 7f);
+        green(190f, -35f, 42f, 43f, -8f);
+        green(279f, -29f, 35f, 39f, 3f);
+        green(4f, 48f, 35f, 35f, -8f);
+        green(78f, 49f, 42f, 34f, 6f);
+        green(171f, 68f, 42f, 36f, -5f);
+        green(267f, 65f, 37f, 43f, 5f);
+        green(35f, 119f, 38f, 19f, 3f);
+        green(112f, 126f, 32f, 17f, -4f);
+        green(205f, 128f, 39f, 18f, 4f);
+
+        // Parkingi między budynkami, zorientowane wzdłuż rzeczywistych zatok dojazdowych.
+        parking(-16f, 8f, 15f, 37f, -3f, 9);
+        parking(89f, 57f, 16f, 28f, 6f, 8);
+        parking(186f, -2f, 15f, 31f, -4f, 8);
+        parking(262f, 78f, 15f, 34f, 4f, 9);
+        parking(42f, 129f, 17f, 20f, 0f, 6);
 
         // --- Królewska, strona południowa (nieparzyste; pod 1 stoi wieżowiec gracza) ---
         block(60f, 20f, 34f, 12f, 5, TINTS[1], "3", -1, true);
@@ -185,6 +302,22 @@ public final class Michalow {
         // --- przy Jana III Sobieskiego ---
         block(96f, 76f, 30f, 12f, 4, TINTS[2], null, 1, false);
         block(140f, 76f, 28f, 12f, 5, TINTS[0], null, 1, false);
+        // Dłuższe bloki i punktowe pawilony z podwórek widocznych na zbliżeniu mapy.
+        block(-5f, -43f, 12f, 34f, 5, TINTS[0], null, 1, true, -6f);
+        block(43f, -43f, 12f, 38f, 5, TINTS[4], null, -1, true, 4f);
+        block(92f, -43f, 34f, 11f, 5, TINTS[2], null, -1, true, -7f);
+        block(166f, -43f, 12f, 39f, 5, TINTS[1], null, 1, true, 5f);
+        block(218f, -40f, 12f, 37f, 5, TINTS[3], null, -1, true, -4f);
+        block(284f, -34f, 32f, 11f, 4, TINTS[5], null, 1, true, 5f);
+        block(26f, 48f, 37f, 11f, 4, TINTS[3], null, -1, true, -5f);
+        block(81f, 47f, 12f, 34f, 5, TINTS[1], null, 1, true, 6f);
+        block(145f, 53f, 35f, 11f, 5, TINTS[4], null, -1, true, -4f);
+        block(204f, 64f, 12f, 38f, 5, TINTS[0], null, 1, true, 5f);
+        block(271f, 62f, 12f, 36f, 4, TINTS[2], null, -1, true, -5f);
+        block(93f, 126f, 38f, 11f, 4, TINTS[5], null, 1, false, 3f);
+        block(165f, 128f, 12f, 29f, 5, TINTS[2], null, -1, true, -4f);
+        block(250f, 126f, 36f, 11f, 5, TINTS[1], null, 1, false, 4f);
+
         // --- pas między Sobieskiego a Żółkiewskiego ---
         row(96f, 118f, 3, 28f, 12f, 4, -1, false, 0);
         row(230f, 118f, 2, 26f, 12f, 5, -1, false, 2);
