@@ -241,7 +241,7 @@ public final class Michalow {
                 112f, -80f, 154f, -80f, 198f, -80f, 240f, -80f,
                 282f, -80f, 330f, -80f);
         path("Królewska", 8f, RoadType.COLLECTOR,
-                -48f, -5f, -20f, 0f, 12f, 1f, 48f, 0f,
+                -48f, -5f, -20f, 0f, 12f, 1f, 22f, 0f, 48f, 0f,
                 84f, -2f, 120f, -5f, 154f, -9f, 190f, -15f,
                 205f, -30f, 207f, -49f);
         path("Władysława Łokietka", 8f, RoadType.COLLECTOR,
@@ -250,7 +250,7 @@ public final class Michalow {
         path("Jana III Sobieskiego", 9f, RoadType.COLLECTOR,
                 -58f, 112f, -24f, 104f, 10f, 96f, 48f, 92f,
                 88f, 93f, 126f, 98f, 164f, 104f, 204f, 106f,
-                246f, 107f, 260f, 106f, 286f, 112f, 326f, 120f);
+                246f, 107f, 260f, 106f, 286f, 112f, 330f, 120f);
         path("Stanisława Żółkiewskiego", 14f, RoadType.ARTERIAL,
                 -102f, 160f, -76f, 165f, -38f, 170f, 2f, 175f,
                 44f, 180f, 88f, 184f, 132f, 186f, 178f, 186f,
@@ -278,13 +278,14 @@ public final class Michalow {
                 250f, -80f, 266f, -67f, 289f, -58f, 330f, -58f,
                 330f, -10f, 330f, 38f, 330f, 90f);
         path("Pętla północna", 5.2f, RoadType.LOCAL,
-                20f, -114f, 35f, -115f, 60f, -112f, 80f, -104f,
-                95f, -90f, 120f, -88f, 142f, -99f, 160f, -120f,
-                190f, -140f);
+                50f, -151f, 15f, -150f, 8f, -130f, 8f, -105f,
+                20f, -90f, 35f, -84f, 70f, -84f, 110f, -84f,
+                150f, -84f, 180f, -84f, 200f, -80f);
         path("Pętla środkowo-wschodnia", 5.2f, RoadType.LOCAL,
                 207f, 40f, 215f, 40f, 240f, 38f, 290f, 38f, 330f, 38f);
         path("Dojazd do targowiska", 5f, RoadType.LOCAL,
-                240f, -80f, 255f, -67f, 275f, -55f, 295f, -50f, 315f, -56f, 330f, -58f);
+                240f, -80f, 260f, -75f, 275f, -55f, 292f, -50f,
+                310f, -50f, 330f, -58f);
         path("Dojazd do parku", 5.2f, RoadType.LOCAL,
                 230f, -139f, 248f, -124f, 266f, -108f, 280f, -92f,
                 290f, -73f, 285f, -52f);
@@ -299,21 +300,21 @@ public final class Michalow {
 
         // --- Ciągi piesze: park, pływalnia, targowisko i dziedzińce ---
         path("Alejka parkowa północna", 2.2f, RoadType.FOOTWAY,
-                230f, -128f, 248f, -113f, 264f, -95f, 278f, -76f);
+                248f, -124f, 264f, -95f, 278f, -76f);
         path("Alejka parkowa południowa", 2.2f, RoadType.FOOTWAY,
-                266f, -117f, 279f, -102f, 292f, -86f, 302f, -69f);
+                266f, -108f, 279f, -102f, 292f, -86f, 302f, -69f);
         path("Alejka do targowiska", 2.2f, RoadType.FOOTWAY,
-                270f, -63f, 281f, -45f, 292f, -27f);
+                275f, -55f, 286f, -48f, 296f, -43f);
         path("Alejka centralna zachodnia", 2f, RoadType.FOOTWAY,
-                48f, -54f, 62f, -38f, 78f, -25f, 94f, -15f);
+                46f, 5f, 62f, 8f, 76f, 0f, 91f, -9f);
         path("Alejka centralna wschodnia", 2f, RoadType.FOOTWAY,
-                145f, -35f, 160f, -18f, 176f, -3f, 190f, 12f);
+                154f, -9f, 170f, -16f, 188f, -23f, 205f, -30f);
         path("Alejka południowa zachodnia", 2f, RoadType.FOOTWAY,
-                90f, 48f, 104f, 62f, 121f, 75f);
+                70f, 68f, 82f, 77f, 100f, 83f, 119f, 88f);
         path("Alejka południowa wschodnia", 2f, RoadType.FOOTWAY,
-                194f, 72f, 214f, 82f, 236f, 94f);
+                181f, 111f, 212f, 110f, 234f, 94f, 248f, 73f);
         path("Alejka szkolna Piastowska", 2.2f, RoadType.FOOTWAY,
-                180f, -149f, 202f, -136f, 220f, -127f);
+                190f, -161f, 212f, -148f, 230f, -139f, 242f, -133f);
 
         // Zieleń, parkingi i bloki są rozmieszczone osobno; współrzędne dróg są nadrzędne.
         green(-5f, -34f, 34f, 46f, -7f);
