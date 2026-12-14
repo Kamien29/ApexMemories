@@ -44,9 +44,13 @@ public class CarState {
 
     /** Zużycie na przejechanej drodze; zwraca opis nagłej awarii albo null. */
     public String wear(float distanceKm, Random r) {
+        // Nie pozwalaj, aby błędny ujemny/NaN dystans cofał przebieg lub "naprawiał" części.
+        if (!(distanceKm > 0f) || Float.isInfinite(distanceKm)) {
+            return null;
+        }
         km += distanceKm;
         oilKm += distanceKm;
-        oil = Math.max(0f, oil - distanceKm * 0.00011f);
+        oil = Math.max(0f, Math.min(1f, oil - distanceKm * 0.00011f));
         String failure = null;
         for (CarPart p : CarPart.values()) {
             int i = p.ordinal();
