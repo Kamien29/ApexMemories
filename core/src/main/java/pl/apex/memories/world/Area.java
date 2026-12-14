@@ -273,14 +273,23 @@ public class Area implements Disposable {
     }
 
     public void npcSpot(String npcId, float lx, float lz) {
+        npcSpotAtHeight(npcId, lx, lz, 0f);
+    }
+
+    /** Punkt postoju NPC z bazową wysokością piętra. */
+    public void npcSpotAtHeight(String npcId, float lx, float lz, float baseY) {
         if (current != null) {
-            current.spots.put(npcId, new Vector3(wx(lx, lz), 0f, wz(lx, lz)));
+            current.spots.put(npcId, new Vector3(wx(lx, lz), baseY, wz(lx, lz)));
         }
     }
 
     public void npcSpotNight(String npcId, float lx, float lz) {
+        npcSpotNightAtHeight(npcId, lx, lz, 0f);
+    }
+
+    public void npcSpotNightAtHeight(String npcId, float lx, float lz, float baseY) {
         if (current != null) {
-            current.night.put(npcId, new Vector3(wx(lx, lz), 0f, wz(lx, lz)));
+            current.night.put(npcId, new Vector3(wx(lx, lz), baseY, wz(lx, lz)));
         }
     }
 
