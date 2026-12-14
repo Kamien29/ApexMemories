@@ -1,6 +1,7 @@
 package pl.apex.memories.inventory;
 
 import java.util.ArrayList;
+import java.util.List;
 
 /** Pojemnik na przedmioty z limitem wagi i liczby miejsc (plecak gracza, schowek w domu). */
 public class Inventory {
@@ -54,7 +55,51 @@ public class Inventory {
     }
 
     public boolean add(ItemStack s) {
-        return add(s.type, s.count, s.quality);
+        return s != null && s.type != null && s.count > 0 && add(s.type, s.count, s.quality);
+    }
+
+    /** Czy cały stos da się dodać bez zmiany zawartości plecaka. */
+    public boolean canAdd(ItemStack s) {
+        if (s == null || s.type == null || s.count <= 0) {
+            return false;
+        }
+        Inventory trial = copy();
+        return trial.add(s.copy());
+    }
+
+    /**
+     * Sprawdza i dodaje całą listę atomowo: albo każdy zakup trafi do ekwipunku,
+     * albo nie zmieni się nic. Przydaje się przy rozpakowywaniu torby z kasy.
+     */
+    public boolean canAddAll(List<ItemStack> items) {
+        if (items == null) {
+            return false;
+        }
+        Inventory trial = copy();
+        for (ItemStack item : items) {
+            if (!trial.add(item == null ? null : item.copy())) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    public boolean addAll(List<ItemStack> items) {
+        if (!canAddAll(items)) {
+            return false;
+        }
+        for (ItemStack item : items) {
+            add(item.copy());
+        }
+        return true;
+    }
+
+    private Inventory copy() {
+        Inventory result = new Inventory(maxWeight, maxSlots);
+        for (ItemStack stack : stacks) {
+            result.stacks.add(stack.copy());
+        }
+        return result;
     }
 
     /** Najlepszy (najwyższa jakość) stos danego rodzaju albo null. */
