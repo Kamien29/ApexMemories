@@ -3,13 +3,20 @@ package pl.apex.memories.player;
 import static org.junit.Assert.assertTrue;
 
 import com.badlogic.gdx.math.Vector3;
+import com.badlogic.gdx.utils.GdxNativesLoader;
 import com.badlogic.gdx.math.collision.BoundingBox;
 
+import org.junit.BeforeClass;
 import org.junit.Test;
 
 import pl.apex.memories.physics.CollisionWorld;
 
 public class PlayerControllerTest {
+    @BeforeClass
+    public static void loadLibGdxNatives() {
+        GdxNativesLoader.load();
+    }
+
     private CollisionWorld floorWorld() {
         CollisionWorld world = new CollisionWorld();
         world.addSolid(new BoundingBox(new Vector3(-5f, -0.2f, -5f), new Vector3(5f, 0f, 5f)));
