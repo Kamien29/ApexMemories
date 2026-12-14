@@ -165,17 +165,6 @@ public final class Minimap {
                 Michalow.TARGOWISKO_X - 22f, Michalow.TARGOWISKO_Z - 14f,
                 Michalow.TARGOWISKO_X + 22f, Michalow.TARGOWISKO_Z + 14f);
 
-        // ulice
-        for (Michalow.Street s : Michalow.STREETS) {
-            sr.setColor(s.main ? 0.40f : 0.33f, s.main ? 0.40f : 0.33f, 0.36f, 1f);
-            float from = Math.min(s.from, s.to);
-            float to = Math.max(s.from, s.to);
-            if (s.horizontal) {
-                rect(sr, px, py, size, cx, cz, range, from, s.pos - s.width / 2f, to, s.pos + s.width / 2f);
-            } else {
-                rect(sr, px, py, size, cx, cz, range, s.pos - s.width / 2f, from, s.pos + s.width / 2f, to);
-            }
-        }
         // Ten sam graf ulic i alejek, którego używa renderer świata 3D.
         for (Michalow.RoadSegment road : Michalow.ESTATE_ROADS) {
             if (road.footway) {
