@@ -42,6 +42,11 @@ odrębne trawniki, alejki piesze, żywopłoty oraz parkingi z oznaczonymi stanow
 geometrii wykorzystuje minimapa. Testy sprawdzają rozpoznawanie punktów na wewnętrznych łukach dróg i
 obróconych obrysów budynków.
 
+**Pływalnia i targowisko Michałowa.** Dodano bryłę krytej pływalni MOSiR Delfin przy Piastowskiej 17,
+z przeszkleniami hali, niecką i sześcioma torami, oraz otwarte targowisko osiedlowe z kramami, daszkami,
+skrzynkami i oświetleniem. Oba miejsca mają osobne oznaczenia na minimapie. Pływalnia istniała już
+przed 2002 rokiem, więc pasuje do czasu akcji.
+
 Mapa nadal jest skompresowana i stylizowana: nie jest jeszcze pełnym importem GIS/OSM w skali 1:1 ani
 rekonstrukcją każdego budynku. Główne osie ulic zachowują uproszczone przebiegi, a nowe łuki
 odwzorowują przede wszystkim układ podwórek widoczny na przekazanych zrzutach. Wieżowiec gracza
