@@ -212,8 +212,8 @@ public final class Michalow {
         // Wewnętrzny układ dróg podwórkowych odwzorowany ze zrzutów mapy.
         // Łuki prowadzą między obrysami bloków, zamiast przecinać ich bryły.
         road(-36f, -43f, -16f, -43f, 5.8f, false);
-        road(-16f, -43f, -14f, -16f, 5.8f, false);
-        road(-14f, -16f, 5f, -26f, 5.8f, false);
+        road(-16f, -43f, -18f, -16f, 5.8f, false);
+        road(-18f, -16f, 5f, -26f, 5.8f, false);
         road(5f, -26f, 22f, -7f, 5.8f, false);
         road(22f, -7f, 46f, 5f, 5.8f, false);
         road(46f, 5f, 73f, 3f, 5.8f, false);
@@ -224,15 +224,11 @@ public final class Michalow {
         road(4f, 36f, 4f, 60f, 5.2f, false);
         road(4f, 60f, 10f, 67f, 5.2f, false);
         road(10f, 67f, 70f, 68f, 5.2f, false);
-        road(70f, 68f, 84f, 67f, 5.2f, false);
-        road(84f, 67f, 111f, 66f, 5.5f, false);
-        road(111f, 66f, 119f, 66f, 5.5f, false);
-        road(119f, 66f, 125f, 66f, 5.5f, false);
+        road(70f, 68f, 70f, 88f, 5.2f, false);
+        road(70f, 88f, 119f, 88f, 5.5f, false);
 
-        // Droga omija długi blok przy środku kwartału od południa i wraca do parkingów północnych.
-        road(125f, 66f, 157f, 66f, 5.5f, false);
-        road(157f, 66f, 157f, 99f, 5.5f, false);
-        road(157f, 99f, 155f, 99f, 5.5f, false);
+        // Droga omija długie bloki górą i wraca do parkingów północnych.
+        road(119f, 88f, 155f, 99f, 5.5f, false);
         road(155f, 99f, 181f, 111f, 5.5f, false);
         road(181f, 111f, 212f, 110f, 5.5f, false);
         road(212f, 110f, 234f, 94f, 5.5f, false);
