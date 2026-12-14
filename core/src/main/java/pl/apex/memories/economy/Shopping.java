@@ -50,16 +50,30 @@ public class Shopping {
         return 1f;
     }
 
-    public void addToBasket(GameContext ctx, Prop p) {
+    public boolean addToBasket(GameContext ctx, Prop p) {
+        if (ctx == null || p == null || !p.forSale || !hasBasket
+                || ctx.interaction.getHeld() != p) {
+            if (ctx != null) {
+                ctx.toast(Lang.pick("Weź koszyk i trzymaj produkt, aby włożyć go do środka.",
+                        "Take a basket and hold the product before adding it."));
+            }
+            return false;
+        }
         long price = Math.round(p.priceGr * discount(ctx));
         basket.add(new Line(p.stack.copy(), price));
+        String label = p.stack.label();
         ctx.interaction.drop();
         ctx.area.destroy(p);
-        ctx.toast(Lang.pick("Do koszyka: ", "In the basket: ") + p.stack.label());
+        ctx.toast(Lang.pick("Do koszyka: ", "In the basket: ") + label);
+        return true;
     }
 
     /** Płaci za koszyk; torba z zakupami pojawia się na ladzie (x, y, z). */
     public boolean checkout(GameContext ctx, float x, float y, float z) {
+        if (basket.isEmpty()) {
+            ctx.toast(Lang.pick("Najpierw włóż produkty do koszyka.", "Put some products in the basket first."));
+            return false;
+        }
         long total = total();
         if (!ctx.pay(total)) {
             return false;
