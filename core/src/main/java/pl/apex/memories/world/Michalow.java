@@ -209,52 +209,52 @@ public final class Michalow {
         street("Rwańska", true, 900f, -236f, -130f, 8f, false);
         street("Rynek", true, 868f, -236f, -132f, 18f, false);
 
-        // Wewnętrzny układ Michałowa odtworzony z przekazanych zrzutów mapy:
-        // nie regularna kratka, ale krótkie łuki, łączniki, zatoki i drogi między podwórkami.
-        road(-36f, -43f, -14f, -40f, 5.8f, false);
-        road(-14f, -40f, 5f, -26f, 5.8f, false);
+        // Wewnętrzny układ dróg podwórkowych odwzorowany ze zrzutów mapy.
+        // Łuki prowadzą między obrysami bloków, zamiast przecinać ich bryły.
+        road(-36f, -43f, -16f, -43f, 5.8f, false);
+        road(-16f, -43f, -14f, -16f, 5.8f, false);
+        road(-14f, -16f, 5f, -26f, 5.8f, false);
         road(5f, -26f, 22f, -7f, 5.8f, false);
         road(22f, -7f, 46f, 5f, 5.8f, false);
         road(46f, 5f, 73f, 3f, 5.8f, false);
         road(73f, 3f, 91f, -9f, 5.8f, false);
-        road(91f, -9f, 104f, -28f, 5.8f, false);
 
-        road(22f, 36f, 40f, 23f, 5.2f, false);
-        road(40f, 23f, 63f, 17f, 5.2f, false);
-        road(63f, 17f, 87f, 24f, 5.2f, false);
-        road(87f, 24f, 109f, 43f, 5.2f, false);
-        road(109f, 43f, 119f, 66f, 5.2f, false);
-
-        road(125f, -58f, 139f, -39f, 5.6f, false);
-        road(139f, -39f, 145f, -15f, 5.6f, false);
-        road(145f, -15f, 138f, 7f, 5.6f, false);
-        road(138f, 7f, 151f, 28f, 5.6f, false);
-        road(151f, 28f, 177f, 42f, 5.6f, false);
-        road(177f, 42f, 207f, 40f, 5.6f, false);
-        road(207f, 40f, 229f, 24f, 5.6f, false);
-        road(229f, 24f, 240f, 3f, 5.6f, false);
-
-        road(62f, 78f, 84f, 67f, 5.5f, false);
+        // Zachodni objazd przy placu zielonym, dalej aleja wzdłuż północnego pasa bloków.
+        road(22f, 36f, 4f, 36f, 5.2f, false);
+        road(4f, 36f, 4f, 60f, 5.2f, false);
+        road(4f, 60f, 10f, 67f, 5.2f, false);
+        road(10f, 67f, 70f, 68f, 5.2f, false);
+        road(70f, 68f, 84f, 67f, 5.2f, false);
         road(84f, 67f, 111f, 66f, 5.5f, false);
-        road(111f, 66f, 136f, 78f, 5.5f, false);
-        road(136f, 78f, 155f, 99f, 5.5f, false);
+        road(111f, 66f, 119f, 66f, 5.5f, false);
+        road(119f, 66f, 125f, 66f, 5.5f, false);
+
+        // Droga omija długi blok przy środku kwartału od południa i wraca do parkingów północnych.
+        road(125f, 66f, 157f, 66f, 5.5f, false);
+        road(157f, 66f, 157f, 99f, 5.5f, false);
+        road(157f, 99f, 155f, 99f, 5.5f, false);
         road(155f, 99f, 181f, 111f, 5.5f, false);
         road(181f, 111f, 212f, 110f, 5.5f, false);
         road(212f, 110f, 234f, 94f, 5.5f, false);
         road(234f, 94f, 248f, 73f, 5.5f, false);
 
+        // Łącznik przy zachodniej stronie basenu i pętla prowadząca na targowisko.
         road(230f, -139f, 230f, -154f, 5.5f, false);
         road(230f, -154f, 244f, -166f, 5.5f, false);
         road(244f, -166f, 260f, -168f, 5.5f, false);
         road(260f, -168f, 276f, -158f, 5.5f, false);
-
         road(250f, -79f, 266f, -67f, 5f, false);
         road(266f, -67f, 289f, -58f, 5f, false);
+        road(289f, -58f, 330f, -58f, 5f, false);
+        road(330f, -58f, 330f, -10f, 5f, false);
+        road(330f, -10f, 330f, 38f, 5f, false);
+        road(330f, 38f, 330f, 90f, 5f, false);
 
-        road(244f, -48f, 258f, -25f, 5.2f, false);
-        road(258f, -25f, 257f, 1f, 5.2f, false);
-        road(257f, 1f, 270f, 24f, 5.2f, false);
-        road(270f, 24f, 296f, 36f, 5.2f, false);
+        // Wschodnia aleja omija rzędy bloków od północy.
+        road(207f, 40f, 215f, 40f, 5.6f, false);
+        road(215f, 40f, 240f, 38f, 5.6f, false);
+        road(240f, 38f, 290f, 38f, 5.6f, false);
+        road(290f, 38f, 330f, 38f, 5.6f, false);
 
         // Zieleń jest zorganizowana w kilka dużych trawników i wąskich pasów,
         // a nie jako losowe drzewa w każdej wolnej komórce mapy.
