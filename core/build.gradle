@@ -17,6 +17,8 @@ dependencies {
     // Czcionki TTF z polskimi znakami (patrz assets/fonts/README.txt)
     api "com.badlogicgames.gdx:gdx-freetype:$gdxVersion"
     testImplementation "junit:junit:4.13.2"
+    // LibGDX uses native math/buffer routines in camera and collision tests.
+    testRuntimeOnly "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-desktop"
     // Własne modele .glb/.gltf (opcjonalnie): odkomentuj i zrób Sync, potem wrzuć pliki do assets/models
     // api "com.github.mgsx-dev.gdx-gltf:gltf:2.2.1"
 }
