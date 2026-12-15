@@ -174,8 +174,6 @@ public final class Models {
         // Nie mogą tworzyć pełnej czerwonej ściany przez przednią ani tylną szybę.
         for (int side = -1; side <= 1; side += 2) {
             float z = side * (hw - 0.10f);
-            prism(r, 0.42f, 0.96f, beltline, roof, beltline, beltline + 0.30f,
-                    0.045f, 0.045f);
             // Wąskie boczne słupki A są ustawiane na zewnętrznych krawędziach.
             box(r, 0.70f, 1.11f, z, 0.10f, 0.52f, 0.075f);
             box(r, -0.22f, (beltline + roof) / 2f, z, 0.09f, roof - beltline, 0.07f);
