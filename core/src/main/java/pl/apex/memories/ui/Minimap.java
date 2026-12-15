@@ -78,6 +78,34 @@ public final class Minimap {
         return out;
     }
 
+    /** Odbiorca trójkątów; pozwala przetestować triangulację bez kontekstu OpenGL. */
+    interface TriangleSink {
+        void triangle(float x1, float y1, float x2, float y2, float x3, float y3);
+    }
+
+    /** Dzieli wypukły wielokąt na wachlarz trójkątów od pierwszego wierzchołka; dla count < 3 nic nie robi. */
+    static int fanTriangles(float[] pts, int count, TriangleSink sink) {
+        if (count < 3) {
+            return 0;
+        }
+        float x0 = pts[0];
+        float y0 = pts[1];
+        for (int i = 1; i < count - 1; i++) {
+            sink.triangle(x0, y0, pts[i * 2], pts[i * 2 + 1], pts[i * 2 + 2], pts[i * 2 + 3]);
+        }
+        return count - 2;
+    }
+
+    /** Wypełnia wypukły wielokąt w trybie Filled. */
+    private static void fillConvex(final ShapeRenderer sr, float[] pts, int count) {
+        fanTriangles(pts, count, new TriangleSink() {
+            @Override
+            public void triangle(float x1, float y1, float x2, float y2, float x3, float y3) {
+                sr.triangle(x1, y1, x2, y2, x3, y3);
+            }
+        });
+    }
+
     /** Rysuje obrócony wielokąt, ale nie pozwala mu wyjść poza kwadrat minimapy. */
     private static void polygonRect(ShapeRenderer sr, float cx, float cy, float width, float height,
                                     float angleDeg, float clipX, float clipY, float clipSize) {
@@ -97,7 +125,10 @@ public final class Minimap {
         count = clipEdge(POLY_B, count, POLY_A, 0, clipX + clipSize, false);
         count = clipEdge(POLY_A, count, POLY_B, 1, clipY, true);
         count = clipEdge(POLY_B, count, POLY_A, 1, clipY + clipSize, false);
-        if (count >= 3) sr.polygon(POLY_A, 0, count * 2);
+        // ShapeRenderer.polygon() działa tylko w trybie Line, a minimapa rysuje w Filled
+        // (to był powód crasha IllegalStateException). Przycięty wielokąt jest wypukły,
+        // więc wystarczy wachlarz trójkątów od pierwszego wierzchołka.
+        fillConvex(sr, POLY_A, count);
     }
 
     /** Obracany prostokąt z rzutu budynku lub skweru. */
