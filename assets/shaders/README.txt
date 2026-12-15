@@ -14,3 +14,11 @@ Dostępne uniformy:
   float u_time          czas w sekundach
 Wejścia z vertex shadera: varying vec2 v_texCoords; varying vec4 v_color;
 Musi zaczynać się od:  #ifdef GL_ES  precision mediump float;  #endif
+
+Dodatkowy shader sceny
+======================
+post.frag jest opcjonalnym shaderem GLSL ES 1.00. Wbudowany odpowiednik działa, jeśli pliku
+nie ma. Shader końcowy nie tworzy geometrii cieni: prawdziwe cienie rzuca DirectionalShadowLight
+w przejściu 3D. Post-process dodaje tylko delikatny bloom, lokalny kontrast, grading jesienny
+i winietę. Screen-space local contrast jest subtelnym przybliżeniem kontaktowego przyciemnienia,
+nie pełnym SSAO.
