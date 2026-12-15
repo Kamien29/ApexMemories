@@ -24,6 +24,13 @@ Java + LibGDX 1.12.1, Android Studio. Bez Unity i bez C#.
 > w 2002 r. (Społem, kiosk Ruchu, CPN), a nie odpowiadają dzisiejszym szyldom.
 
 
+## Poprawka po crashu minimapy (logcat z 15.12.2026)
+
+Gra zamykała się w pierwszej sekundzie z `IllegalStateException: Must call begin(ShapeType.Line)`.
+Przyczyna: `Minimap.polygonRect` używał `ShapeRenderer.polygon()`, które działa tylko w trybie Line,
+a HUD rysuje minimapę w trybie Filled. Przycięte wielokąty są teraz wypełniane wachlarzem trójkątów
+(`Minimap.fanTriangles`), a test `MinimapTest` pilnuje, żeby nie wrócił ten błąd.
+
 ## Co poprawione w v15
 
 **Cała siatka drogowa Michałowa i dojazd do centrum.** Stary, konkurencyjny układ prostych odcinków
@@ -507,5 +514,6 @@ core/src/main/java/pl/apex/memories/
 assets/       fonts/ models/ textures/ shaders/  (w każdym README.txt)
 arquivo/      poprzednie wersje klas i README
 ```
-#   A p e x M e m o r i e s  
+#   A p e x M e m o r i e s 
+ 
  
