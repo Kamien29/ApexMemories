@@ -170,23 +170,30 @@ public final class Models {
         // dach i słupki w kolorze nadwozia
         MeshPartBuilder r = BUILDER.part("roof", GL20.GL_TRIANGLES, ATTR, shiny(body, 24f, 0.3f));
         prism(r, -1.00f, 0.46f, roof - 0.06f, roof, roof - 0.06f, roof, hw - 0.10f, hw - 0.08f);
-        // słupek A (pochylony), B i C
-        prism(r, 0.42f, 0.96f, beltline, roof, beltline, beltline + 0.30f, hw - 0.09f, hw - 0.07f);
-        box(r, -0.22f, (beltline + roof) / 2f, hw - 0.095f, 0.09f, roof - beltline, 0.07f);
-        box(r, -0.22f, (beltline + roof) / 2f, -(hw - 0.095f), 0.09f, roof - beltline, 0.07f);
-        prism(r, -1.06f, -0.86f, beltline, roof - 0.04f, beltline + 0.1f, roof, hw - 0.09f, hw - 0.08f);
+        // Słupki A, B i C są czterema wąskimi elementami przy bokach dachu.
+        // Nie mogą tworzyć pełnej czerwonej ściany przez przednią ani tylną szybę.
+        for (int side = -1; side <= 1; side += 2) {
+            float z = side * (hw - 0.10f);
+            prism(r, 0.42f, 0.96f, beltline, roof, beltline, beltline + 0.30f,
+                    0.045f, 0.045f);
+            // Wąskie boczne słupki A są ustawiane na zewnętrznych krawędziach.
+            box(r, 0.70f, 1.11f, z, 0.10f, 0.52f, 0.075f);
+            box(r, -0.22f, (beltline + roof) / 2f, z, 0.09f, roof - beltline, 0.07f);
+            box(r, -0.96f, 1.14f, z, 0.10f, 0.48f, 0.075f);
+        }
 
-        // szyby
+        // Szyby są osobnymi, cienkimi taflami. Przednia i tylna są pochylone zgodnie
+        // z bryłą kabiny, dzięki czemu nie wyglądają jak czerwone, pełne ściany.
         MeshPartBuilder glass = BUILDER.part("glass", GL20.GL_TRIANGLES, ATTR, glassMaterial());
-        // Przednia szyba jest cienką taflą, a nie pełnym przezroczystym graniastosłupem.
-        // Poprzednia bryła tworzyła kilka nakładających się powierzchni i wyglądała jak dodatkowy klocek.
-        box(glass, 0.70f, 1.12f, 0f, 0.055f, 0.46f, 1.38f);
+        prism(glass, 0.45f, 0.94f, 0.88f, 1.35f, 0.88f, 1.12f,
+                hw - 0.16f, hw - 0.16f);
         box(glass, 0.12f, (beltline + roof) / 2f + 0.02f, hw - 0.085f, 0.62f, roof - beltline - 0.12f, 0.03f);
         box(glass, 0.12f, (beltline + roof) / 2f + 0.02f, -(hw - 0.085f), 0.62f, roof - beltline - 0.12f, 0.03f);
         box(glass, -0.56f, (beltline + roof) / 2f + 0.02f, hw - 0.085f, 0.60f, roof - beltline - 0.14f, 0.03f);
         box(glass, -0.56f, (beltline + roof) / 2f + 0.02f, -(hw - 0.085f), 0.60f, roof - beltline - 0.14f, 0.03f);
-        // Tylna szyba również jest pojedynczą, cienką taflą. Widać przez nią tylną kanapę.
-        box(glass, -0.96f, 1.18f, 0f, 0.055f, 0.36f, 1.38f);
+        // Tylna szyba jest pochylona na klapie i pozostaje wolna od bryły bagażnika.
+        prism(glass, -1.68f, -1.08f, 1.00f, 1.16f, 1.12f, 1.34f,
+                hw - 0.16f, hw - 0.16f);
 
         // Wnętrze widoczne przez szyby: dwa przednie fotele, tylna kanapa i deska.
         MeshPartBuilder cabin = BUILDER.part("visible_cabin", GL20.GL_TRIANGLES, ATTR, mat(rgb(0x51483E)));
