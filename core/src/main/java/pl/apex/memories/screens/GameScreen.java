@@ -478,8 +478,9 @@ public class GameScreen implements Screen {
                 shadowLight.end();
                 environment.shadowMap = shadowLight;
             } catch (Throwable t) {
+                // Nie wyłączaj cieni po pierwszej nieudanej klatce bez śladu w logu.
+                Gdx.app.error("Apex", "Nie udało się wyrenderować mapy cieni; w tej klatce używam światła bez cieni.", t);
                 environment.shadowMap = null;
-                shadowLight = null;
             }
         } else {
             environment.shadowMap = null;
@@ -593,9 +594,10 @@ public class GameScreen implements Screen {
             DashboardHud.drawShapes(shapes, ctx.carCtl, s.car, w, h);
         }
         if (!modal) {
-            float ms = ui.u * 1.7f;
+            // Większy, szerszy kadr pokazuje układ kilku kwartałów, a nie tylko najbliższy skrzyżowanie.
+            float ms = ui.u * 2.0f;
             Minimap.draw(shapes, ctx, 10f, h - 14f - font.getLineHeight() * 2f - ms, ms,
-                    ctx.driving ? 150f : 90f);
+                    ctx.driving ? 360f : 260f);
         }
         if (rain > 0.05f && ctx.place().outdoor && !modal) {
             shapes.setColor(0.78f, 0.84f, 0.95f, 0.32f * rain);
@@ -618,7 +620,7 @@ public class GameScreen implements Screen {
 
         batch.begin();
         if (!modal) {
-            float ms = ui.u * 1.7f;
+            float ms = ui.u * 2.0f;
             Minimap.drawText(batch, ui, ctx, 10f, h - 14f - font.getLineHeight() * 2f - ms, ms);
         }
         String status = s.dateText() + " " + s.clockText() + "   " + Money.fmt(s.money) + "   " + Gdx.graphics.getFramesPerSecond() + " FPS";
