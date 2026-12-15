@@ -15,6 +15,9 @@ import pl.apex.memories.world.WorldArea;
  * i cel nawigacji. Rysowana z tych samych danych, z których zbudowany jest świat.
  */
 public final class Minimap {
+    private static final float[] POLY_A = new float[32];
+    private static final float[] POLY_B = new float[32];
+
     private Minimap() {
     }
 
@@ -40,6 +43,88 @@ public final class Minimap {
         return true;
     }
 
+    /** Clipping jednego boku wielokąta do granicy minimapy (Sutherland–Hodgman). */
+    private static int clipEdge(float[] input, int count, float[] output, int axis,
+                                float boundary, boolean keepGreater) {
+        if (count == 0) return 0;
+        int out = 0;
+        int previous = count - 1;
+        float px = input[previous * 2];
+        float py = input[previous * 2 + 1];
+        float pv = axis == 0 ? px : py;
+        boolean pInside = keepGreater ? pv >= boundary : pv <= boundary;
+        for (int i = 0; i < count; i++) {
+            float x = input[i * 2];
+            float y = input[i * 2 + 1];
+            float value = axis == 0 ? x : y;
+            boolean inside = keepGreater ? value >= boundary : value <= boundary;
+            if (inside != pInside) {
+                float cv = value;
+                float t = (boundary - pv) / (cv - pv);
+                output[out * 2] = px + (x - px) * t;
+                output[out * 2 + 1] = py + (y - py) * t;
+                out++;
+            }
+            if (inside) {
+                output[out * 2] = x;
+                output[out * 2 + 1] = y;
+                out++;
+            }
+            px = x;
+            py = y;
+            pv = value;
+            pInside = inside;
+        }
+        return out;
+    }
+
+    /** Rysuje obrócony wielokąt, ale nie pozwala mu wyjść poza kwadrat minimapy. */
+    private static void polygonRect(ShapeRenderer sr, float cx, float cy, float width, float height,
+                                    float angleDeg, float clipX, float clipY, float clipSize) {
+        float rad = angleDeg * MathUtils.degreesToRadians;
+        float c = MathUtils.cos(rad);
+        float sn = MathUtils.sin(rad);
+        float hx = width * 0.5f;
+        float hy = height * 0.5f;
+        float[] lx = {-hx, hx, hx, -hx};
+        float[] ly = {-hy, -hy, hy, hy};
+        for (int i = 0; i < 4; i++) {
+            POLY_A[i * 2] = cx + lx[i] * c - ly[i] * sn;
+            POLY_A[i * 2 + 1] = cy + lx[i] * sn + ly[i] * c;
+        }
+        int count = 4;
+        count = clipEdge(POLY_A, count, POLY_B, 0, clipX, true);
+        count = clipEdge(POLY_B, count, POLY_A, 0, clipX + clipSize, false);
+        count = clipEdge(POLY_A, count, POLY_B, 1, clipY, true);
+        count = clipEdge(POLY_B, count, POLY_A, 1, clipY + clipSize, false);
+        if (count >= 3) sr.polygon(POLY_A, 0, count * 2);
+    }
+
+    /** Obracany prostokąt z rzutu budynku lub skweru. */
+    private static void rotatedRect(ShapeRenderer sr, float px, float py, float size, float cx, float cz,
+                                    float range, float wx, float wz, float w, float d, float yawDeg) {
+        float sx = px + (wx - cx) / range * size * 0.5f + size * 0.5f;
+        float sy = py - (wz - cz) / range * size * 0.5f + size * 0.5f;
+        float sw = w / range * size * 0.5f;
+        float sh = d / range * size * 0.5f;
+        polygonRect(sr, sx, sy, sw, sh, -yawDeg, px, py, size);
+    }
+
+    /** Odcinek drogi wewnętrznej rysowany z tym samym kątem co na świecie 3D. */
+    private static void roadSegment(ShapeRenderer sr, float px, float py, float size, float cx, float cz,
+                                    float range, Michalow.RoadSegment road) {
+        float x1 = px + (road.x1 - cx) / range * size * 0.5f + size * 0.5f;
+        float y1 = py - (road.z1 - cz) / range * size * 0.5f + size * 0.5f;
+        float x2 = px + (road.x2 - cx) / range * size * 0.5f + size * 0.5f;
+        float y2 = py - (road.z2 - cz) / range * size * 0.5f + size * 0.5f;
+        float dx = x2 - x1;
+        float dy = y2 - y1;
+        float length = (float) Math.sqrt(dx * dx + dy * dy);
+        float width = road.width / range * size * 0.5f;
+        polygonRect(sr, (x1 + x2) * 0.5f, (y1 + y2) * 0.5f,
+                length, width, (float) Math.atan2(dy, dx) * MathUtils.radiansToDegrees, px, py, size);
+    }
+
     /** Tła i kształty (ShapeRenderer w trybie Filled). */
     public static void draw(ShapeRenderer sr, GameContext ctx, float px, float py, float size, float range) {
         float cx = ctx.focusX();
@@ -50,26 +135,51 @@ public final class Minimap {
         sr.setColor(0.33f, 0.44f, 0.30f, 1f);
         sr.rect(px, py, size, size);
 
+        // Rynek i ratusz w centrum Radomia.
+        sr.setColor(0.66f, 0.62f, 0.54f, 1f);
+        rect(sr, px, py, size, cx, cz, range, Michalow.MARKET_X - 36f, Michalow.MARKET_Z - 34f,
+                Michalow.MARKET_X + 36f, Michalow.MARKET_Z + 34f);
+
         // park
         sr.setColor(0.26f, 0.42f, 0.26f, 1f);
         rect(sr, px, py, size, cx, cz, range, Michalow.PARK_X - 32f, Michalow.PARK_Z - 23f,
                 Michalow.PARK_X + 32f, Michalow.PARK_Z + 23f);
 
-        // ulice
-        for (Michalow.Street s : Michalow.STREETS) {
-            sr.setColor(s.main ? 0.40f : 0.33f, s.main ? 0.40f : 0.33f, 0.36f, 1f);
-            float from = Math.min(s.from, s.to);
-            float to = Math.max(s.from, s.to);
-            if (s.horizontal) {
-                rect(sr, px, py, size, cx, cz, range, from, s.pos - s.width / 2f, to, s.pos + s.width / 2f);
-            } else {
-                rect(sr, px, py, size, cx, cz, range, s.pos - s.width / 2f, from, s.pos + s.width / 2f, to);
-            }
+        // Trawniki i parkingi między blokami.
+        sr.setColor(0.48f, 0.64f, 0.39f, 1f);
+        for (Michalow.GreenPatch patch : Michalow.GREEN_PATCHES) {
+            rotatedRect(sr, px, py, size, cx, cz, range, patch.x, patch.z, patch.w, patch.d, patch.yawDeg);
         }
-        // bloki
+        sr.setColor(0.45f, 0.46f, 0.43f, 1f);
+        for (Michalow.ParkingLot lot : Michalow.PARKING_LOTS) {
+            rotatedRect(sr, px, py, size, cx, cz, range, lot.x, lot.z, lot.w, lot.d, lot.yawDeg);
+        }
+
+        // Pływalnia MOSiR Delfin i targowisko na osiedlu.
+        sr.setColor(0.43f, 0.58f, 0.66f, 1f);
+        rect(sr, px, py, size, cx, cz, range,
+                Michalow.POOL_X - 20f, Michalow.POOL_Z - 12f,
+                Michalow.POOL_X + 20f, Michalow.POOL_Z + 12f);
+        sr.setColor(0.72f, 0.60f, 0.42f, 1f);
+        rect(sr, px, py, size, cx, cz, range,
+                Michalow.TARGOWISKO_X - 22f, Michalow.TARGOWISKO_Z - 14f,
+                Michalow.TARGOWISKO_X + 22f, Michalow.TARGOWISKO_Z + 14f);
+
+        // Ten sam graf ulic i alejek, którego używa renderer świata 3D.
+        for (Michalow.RoadSegment road : Michalow.ESTATE_ROADS) {
+            if (road.footway) {
+                sr.setColor(0.82f, 0.78f, 0.66f, 1f);
+            } else if (road.main) {
+                sr.setColor(0.28f, 0.30f, 0.29f, 1f);
+            } else {
+                sr.setColor(0.36f, 0.37f, 0.34f, 1f);
+            }
+            roadSegment(sr, px, py, size, cx, cz, range, road);
+        }
+        // Bloki z zachowanym kątem ustawienia.
         sr.setColor(0.52f, 0.47f, 0.42f, 1f);
         for (Michalow.Block b : Michalow.BLOCKS) {
-            rect(sr, px, py, size, cx, cz, range, b.x - b.w / 2f, b.z - b.d / 2f, b.x + b.w / 2f, b.z + b.d / 2f);
+            rotatedRect(sr, px, py, size, cx, cz, range, b.x, b.z, b.w, b.d, b.yawDeg);
         }
         // miejsca, do których się wchodzi
         sr.setColor(0.92f, 0.76f, 0.30f, 1f);

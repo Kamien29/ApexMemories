@@ -6,6 +6,7 @@ import com.badlogic.gdx.math.Vector3;
 import com.badlogic.gdx.math.collision.Ray;
 
 import pl.apex.memories.game.GameContext;
+import pl.apex.memories.game.CrimeSystem;
 import pl.apex.memories.inventory.ItemStack;
 import pl.apex.memories.localization.Lang;
 import pl.apex.memories.world.Area;
@@ -119,7 +120,10 @@ public class InteractionSystem {
         }
     }
 
-    /** Wkłada trzymany przedmiot do plecaka (torby i za ciężkie rzeczy zostają w rękach). */
+    /**
+     * Wkłada przedmiot do plecaka. Towar sklepowy wymaga koszyka albo jest kradzieżą;
+     * torba z kasy rozpakowuje się atomowo, żeby nie zgubić części zakupów.
+     */
     public void stow(GameContext ctx) {
         if (held == null) {
             return;
@@ -129,8 +133,29 @@ public class InteractionSystem {
                     "A gear box will not fit in the backpack — carry it by hand or in the boot."));
             return;
         }
+        if (held.forSale) {
+            if (ctx.shopping.hasBasket) {
+                ctx.toast(Lang.pick("Masz koszyk. Użyj przycisku „DO KOSZYKA”, zamiast chować towar.",
+                        "You have a basket. Use “TO BASKET” instead of putting the product away."));
+                return;
+            }
+            CrimeSystem.steal(ctx, held);
+            return;
+        }
         if (held.isBag()) {
-            ctx.toast(Lang.pick("Torby nie schowasz do plecaka — rozpakuj ją w domu.", "You cannot stow a bag; unpack it at home."));
+            Prop bag = held;
+            if (bag.contents.isEmpty()) {
+                ctx.toast(Lang.pick("Torba jest pusta.", "The bag is empty."));
+                return;
+            }
+            if (ctx.state.inventory.addAll(bag.contents)) {
+                held = null;
+                ctx.area.destroy(bag);
+                ctx.toast(Lang.pick("Rozpakowano zakupy do plecaka.", "Shopping unpacked into your backpack."));
+            } else {
+                ctx.toast(Lang.pick("Nie ma miejsca na wszystkie zakupy. Niczego nie wyjęto z torby.",
+                        "There is not enough room for all the shopping. Nothing was unpacked."));
+            }
             return;
         }
         if (ctx.state.inventory.add(held.stack)) {

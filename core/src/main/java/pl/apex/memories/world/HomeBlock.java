@@ -97,17 +97,26 @@ public final class HomeBlock {
         floor(a, Textures.Kind.PAVEMENT, -11.7f, -6f, -5.7f, 5.7f, 0.012f, new Color(0.85f, 0.8f, 0.75f, 1f));
         a.visualTex(-8.85f, H, 0f, 5.7f, 0.08f, 11.4f, Textures.get(Textures.Kind.PLASTER), 2f, 2f, Color.WHITE);
         a.visualTex(-8.85f, 1.5f, -5.69f, 5.7f, 3.0f, 0.02f, Textures.get(Textures.Kind.PLASTER), 2f, 2f, green);
+        a.collide(-8.85f, 1.5f, -5.69f, 5.7f, 3.0f, 0.02f);
         a.visualTex(-11.69f, 1.5f, 0f, 0.02f, 3.0f, 11.4f, Textures.get(Textures.Kind.PLASTER), 2f, 2f, green);
+        a.collide(-11.69f, 1.5f, 0f, 0.02f, 3.0f, 11.4f);
         a.visualTex(-10.2f, 1.5f, 5.69f, 3.0f, 3.0f, 0.02f, Textures.get(Textures.Kind.PLASTER), 2f, 2f, green);
+        a.collide(-10.2f, 1.5f, 5.69f, 3.0f, 3.0f, 0.02f);
         a.visualTex(-6.7f, 1.5f, 5.69f, 1.4f, 3.0f, 0.02f, Textures.get(Textures.Kind.PLASTER), 2f, 2f, green);
+        a.collide(-6.7f, 1.5f, 5.69f, 1.4f, 3.0f, 0.02f);
         a.visual(-8.85f, 2.9f, 0f, 0.6f, 0.05f, 0.3f, 0xFFF4D0);
         a.visual(-8.85f, 2.9f, -3f, 0.6f, 0.05f, 0.3f, 0xFFF4D0);
-        // schody (dekoracja): wyżej mieszkają sąsiedzi
+        // Schody prowadzą na pierwsze piętro. Każdy stopień jest osobną kolizją,
+        // a kontroler postaci potrafi wejść na niski uskok zamiast odbijać się od niego.
         for (int i = 0; i < 12; i++) {
-            float h = (i + 1) * 0.18f;
-            a.solidTex(-10.2f, h / 2f, -1.0f - i * 0.39f - 0.195f, 3.0f, h, 0.39f, Textures.Kind.CONCRETE, 1f);
+            float rise = (i + 1) * 0.22f;
+            float treadZ = -1.0f - i * 0.36f - 0.18f;
+            a.solidTex(-10.2f, rise / 2f, treadZ, 3.0f, rise, 0.36f, Textures.Kind.CONCRETE, 1f);
         }
-        a.solid(-8.6f, 1.0f, -3.4f, 0.06f, 1.0f, 4.7f, 0x303030);
+        // Podest na górze biegu łączy ostatni stopień z korytarzem piętra.
+        a.solidTex(-7.35f, 2.70f, -4.75f, 2.7f, 0.12f, 1.0f, Textures.Kind.CONCRETE, 1f);
+        // Balustrada jest widoczna, ale nie może działać jak pełna ściana przecinająca schody.
+        a.visual(-8.6f, 1.0f, -3.4f, 0.06f, 1.0f, 4.7f, 0x303030);
         // skrzynki na listy
         for (int i = 0; i < 6; i++) {
             a.visual(-11.62f, 1.35f, 0.4f + i * 0.45f, 0.1f, 0.3f, 0.4f, 0x8A9096);
@@ -127,6 +136,85 @@ public final class HomeBlock {
         seg(a, false, 3.6f, -5.7f, 2.0f, cream);
         a.visualTex(-1.2f, H, -1.85f, 9.6f, 0.08f, 7.7f, Textures.get(Textures.Kind.PLASTER), 2f, 2f, Color.WHITE);
         a.visualTex(-1.2f, 1.5f, -5.69f, 9.6f, 3.0f, 0.02f, Textures.get(Textures.Kind.WALLPAPER), 2f, 2f, cream);
+        // Brakowało kolizji tylnej ściany mieszkania: można było wejść w szczelinę
+        // pomiędzy wizualną warstwą ściany a zewnętrzną bryłą budynku.
+        a.collide(-1.2f, 1.5f, -5.69f, 9.6f, 3.0f, 0.02f);
+
+        // --- piętro nad mieszkaniem ---
+        final float upperY = 2.72f;
+        a.solidTex(-1.2f, 2.64f, -1.85f, 9.6f, 0.12f, 7.7f, Textures.Kind.WOOD_FLOOR, 2f);
+        // Zewnętrzna skorupa piętra oraz korytarz ze światłem na klatce schodowej.
+        a.solidTex(-1.2f, upperY + H / 2f, -5.69f, 9.6f, H, 0.02f,
+                Textures.get(Textures.Kind.WALLPAPER), 2f, 2f, cream);
+        a.solidTex(3.6f, upperY + H / 2f, -1.85f, 0.02f, H, 7.7f,
+                Textures.get(Textures.Kind.WALLPAPER), 2f, 2f, cream);
+        a.solidTex(-1.2f, upperY + H / 2f, 2.0f, 9.6f, H, 0.02f,
+                Textures.get(Textures.Kind.WALLPAPER), 2f, 2f, cream);
+        // Ściana oddzielająca klatkę schodową od mieszkań ma otwarte przejście przy podeście.
+        a.solidTex(-6.0f, upperY + H / 2f, -1.15f, 0.02f, H, 6.3f,
+                Textures.get(Textures.Kind.WALLPAPER), 2f, 2f, cream);
+        // Dwa mieszkania rozdziela ściana z przejściem; sąsiedzi mają własne pokoje.
+        a.solidTex(-1.15f, upperY + H / 2f, -4.55f, 0.02f, H, 2.3f,
+                Textures.get(Textures.Kind.WALLPAPER), 2f, 2f, green);
+        a.solidTex(-1.15f, upperY + H / 2f, 0.85f, 0.02f, H, 2.3f,
+                Textures.get(Textures.Kind.WALLPAPER), 2f, 2f, green);
+        a.visualTex(-1.2f, upperY + H, -1.85f, 9.6f, 0.08f, 7.7f,
+                Textures.get(Textures.Kind.PLASTER), 2f, 2f, Color.WHITE);
+        a.visual(-3.5f, 0.8f + upperY, -4.1f, 1.4f, 0.8f, 0.75f, 0x7B553E);
+        a.visual(-2.2f, 1.35f + upperY, -4.8f, 0.9f, 0.25f, 0.12f, 0x5D4632);
+        a.visual(1.0f, 0.75f + upperY, -4.0f, 1.6f, 0.8f, 0.8f, 0x6B5542);
+        a.visual(2.4f, 1.3f + upperY, -4.8f, 0.9f, 0.25f, 0.12f, 0x554331);
+        a.npcSpotAtHeight("jadwiga", -3.8f, -4.0f, upperY);
+        a.npcSpotAtHeight("marian", 1.4f, -4.0f, upperY);
+
+        // --- drugie piętro: kolejny bieg schodów zawraca w obrębie klatki ---
+        final float upper2Y = 5.42f;
+        final float upperLandingY = 2.76f;
+        for (int i = 0; i < 12; i++) {
+            float rise = (i + 1) * 0.22f;
+            float treadZ = -4.25f + i * 0.36f + 0.18f;
+            a.solidTex(-7.35f, upperLandingY + rise / 2f, treadZ,
+                    2.7f, rise, 0.36f, Textures.Kind.CONCRETE, 1f);
+        }
+        a.solidTex(-7.35f, 5.34f, 0.35f, 2.7f, 0.12f, 1.0f,
+                Textures.Kind.CONCRETE, 1f);
+
+        // Klatka schodowa ma ściany również na wysokości drugiego biegu schodów.
+        a.solidTex(-8.85f, upperY + H / 2f, -5.69f, 5.7f, H, 0.02f,
+                Textures.get(Textures.Kind.PLASTER), 2f, 2f, green);
+        a.solidTex(-11.69f, upperY + H / 2f, 0f, 0.02f, H, 11.4f,
+                Textures.get(Textures.Kind.PLASTER), 2f, 2f, green);
+        a.solidTex(-10.2f, upperY + H / 2f, 5.69f, 3.0f, H, 0.02f,
+                Textures.get(Textures.Kind.PLASTER), 2f, 2f, green);
+        a.solidTex(-6.7f, upperY + H / 2f, 5.69f, 1.4f, H, 0.02f,
+                Textures.get(Textures.Kind.PLASTER), 2f, 2f, green);
+
+        // Podłoga i skorupa drugiego piętra. Wejście z klatki jest przy z = 0.35.
+        a.solidTex(-1.2f, 5.34f, -1.85f, 9.6f, 0.12f, 7.7f,
+                Textures.Kind.WOOD_FLOOR, 2f);
+        a.solidTex(-1.2f, upper2Y + H / 2f, -5.69f, 9.6f, H, 0.02f,
+                Textures.get(Textures.Kind.WALLPAPER), 2f, 2f, cream);
+        a.solidTex(3.6f, upper2Y + H / 2f, -1.85f, 0.02f, H, 7.7f,
+                Textures.get(Textures.Kind.WALLPAPER), 2f, 2f, cream);
+        a.solidTex(-1.2f, upper2Y + H / 2f, 2.0f, 9.6f, H, 0.02f,
+                Textures.get(Textures.Kind.WALLPAPER), 2f, 2f, cream);
+        // Drzwi z klatki na tym piętrze: pozostawiamy wolny pas z = -0.3..1.4.
+        a.solidTex(-6.0f, upper2Y + H / 2f, -3.0f, 0.02f, H, 5.4f,
+                Textures.get(Textures.Kind.WALLPAPER), 2f, 2f, cream);
+        a.solidTex(-6.0f, upper2Y + H / 2f, 1.7f, 0.02f, H, 0.6f,
+                Textures.get(Textures.Kind.WALLPAPER), 2f, 2f, cream);
+        a.solidTex(-1.15f, upper2Y + H / 2f, -4.55f, 0.02f, H, 2.3f,
+                Textures.get(Textures.Kind.WALLPAPER), 2f, 2f, green);
+        a.solidTex(-1.15f, upper2Y + H / 2f, 0.85f, 0.02f, H, 2.3f,
+                Textures.get(Textures.Kind.WALLPAPER), 2f, 2f, green);
+        a.visualTex(-1.2f, upper2Y + H, -1.85f, 9.6f, 0.08f, 7.7f,
+                Textures.get(Textures.Kind.PLASTER), 2f, 2f, Color.WHITE);
+        window(a, -4.0f, upper2Y + 1.6f, -5.64f);
+        window(a, 1.6f, upper2Y + 1.6f, -5.64f);
+        a.visual(-3.7f, upper2Y + 0.8f, -4.0f, 1.5f, 0.8f, 0.75f, 0x7B553E);
+        a.visual(1.2f, upper2Y + 0.75f, -4.0f, 1.4f, 0.75f, 0.7f, 0x6B5542);
+        a.npcSpotAtHeight("teresa", -3.8f, -4.0f, upper2Y);
+        a.npcSpotAtHeight("wacek", 1.4f, -4.0f, upper2Y);
 
         // przegroda północ–południe z P1 (z = −2.2) i drzwiami do pokoju gracza
         seg(a, true, -2.2f, -6f, -3.9f, cream);

@@ -35,10 +35,14 @@ public class CarMenuPanel extends Panel {
     @Override
     protected void build(Table t) {
         final CarState car = ctx.state.car;
+        car.normalize();
         t.defaults().left().pad(4f);
         t.add(ctx.ui.text(Lang.pick("Paliwo: ", "Fuel: ") + String.format("%.1f l", car.fuel)
                 + Lang.pick("   Przebieg: ", "   Mileage: ") + Math.round(car.km) + " km")).width(width()).row();
         t.add(ctx.ui.btn(Lang.pick("Wsiądź", "Get in"), () -> {
+            for (int i = 0; i < car.doorsOpen.length; i++) car.doorsOpen[i] = false;
+            car.hoodOpen = false;
+            car.trunkOpen = false;
             ctx.ui.close();
             ctx.driving = true;
             ctx.carCtl.reset();
@@ -55,6 +59,8 @@ public class CarMenuPanel extends Panel {
         if (!car.trunk.isEmpty()) {
             t.add(ctx.ui.btn(Lang.pick("Wyjmij wszystko w torbie", "Take everything out in a bag"), this::unload)).row();
         }
+        t.add(ctx.ui.btn(Lang.pick("Rozbiórka i montaż podzespołów silnika", "Disassemble and rebuild engine components"),
+                car.hoodOpen && !car.engineOn, () -> ctx.open(new CarMechanicsPanel(ctx)))).padTop(8f).row();
         t.add(ctx.ui.btn(Lang.pick("Maska: naprawy i diagnoza", "Bonnet: repairs and diagnosis"), () -> {
             ctx.open(new CarRepairPanel(ctx));
         })).padTop(10f).row();

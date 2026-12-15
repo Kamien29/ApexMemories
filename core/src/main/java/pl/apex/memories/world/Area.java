@@ -217,6 +217,50 @@ public class Area implements Disposable {
         visualTex(cx, cy, cz, w, h, d, Textures.get(k), tile, tile, Color.WHITE);
     }
 
+    /** Teksturowany prostopadłościan obracany wokół osi Y, z prawidłowym AABB kolizji. */
+    public void visualTexRotated(float cx, float cy, float cz, float w, float h, float d,
+                                 Texture tex, float tileU, float tileV, Color tint, float yawDeg) {
+        Model m = Models.texBox(w, h, d, tex, tileU, tileV, tint);
+        ModelInstance inst = new ModelInstance(m);
+        float x = wx(cx, cz);
+        float z = wz(cx, cz);
+        float yaw = flip ? -yawDeg : yawDeg;
+        inst.transform.setToTranslation(x, cy, z).rotate(Vector3.Y, yaw);
+        float rad = yaw * com.badlogic.gdx.math.MathUtils.degreesToRadians;
+        float boundsW = Math.abs((float) Math.cos(rad)) * w + Math.abs((float) Math.sin(rad)) * d;
+        float boundsD = Math.abs((float) Math.sin(rad)) * w + Math.abs((float) Math.cos(rad)) * d;
+        addVisual(inst, cx, cy, cz, boundsW, h, boundsD, m);
+    }
+
+    /** Bryła obracana razem z kolizją, używana do ustawiania skośnych bloków i parkingów. */
+    public void solidTexRotated(float cx, float cy, float cz, float w, float h, float d,
+                                Texture tex, float tileU, float tileV, Color tint, float yawDeg) {
+        float x = wx(cx, cz);
+        float z = wz(cx, cz);
+        float yaw = flip ? -yawDeg : yawDeg;
+        float rad = yaw * com.badlogic.gdx.math.MathUtils.degreesToRadians;
+        float boundsW = Math.abs((float) Math.cos(rad)) * w + Math.abs((float) Math.sin(rad)) * d;
+        float boundsD = Math.abs((float) Math.sin(rad)) * w + Math.abs((float) Math.cos(rad)) * d;
+        BoundingBox bounds = new BoundingBox(
+                new Vector3(x - boundsW / 2f, cy - h / 2f, z - boundsD / 2f),
+                new Vector3(x + boundsW / 2f, cy + h / 2f, z + boundsD / 2f));
+        collision.addSolid(bounds);
+        if (current != null) current.solids.add(bounds);
+        visualTexRotated(cx, cy, cz, w, h, d, tex, tileU, tileV, tint, yawDeg);
+    }
+
+    /** Obracany detal kolorowy, np. balkon, wiata lub linia parkingowa. */
+    public void visualRotated(float cx, float cy, float cz, float w, float h, float d,
+                              Color color, float yawDeg) {
+        ModelInstance inst = Models.colored(wx(cx, cz), cy, wz(cx, cz), w, h, d, color);
+        float yaw = flip ? -yawDeg : yawDeg;
+        inst.transform.rotate(Vector3.Y, yaw);
+        float rad = yaw * com.badlogic.gdx.math.MathUtils.degreesToRadians;
+        float boundsW = Math.abs((float) Math.cos(rad)) * w + Math.abs((float) Math.sin(rad)) * d;
+        float boundsD = Math.abs((float) Math.sin(rad)) * w + Math.abs((float) Math.cos(rad)) * d;
+        addVisual(inst, cx, cy, cz, boundsW, h, boundsD, null);
+    }
+
     public void solid(float cx, float cy, float cz, float w, float h, float d, Color color) {
         collide(cx, cy, cz, w, h, d);
         visual(cx, cy, cz, w, h, d, color);
@@ -273,14 +317,23 @@ public class Area implements Disposable {
     }
 
     public void npcSpot(String npcId, float lx, float lz) {
+        npcSpotAtHeight(npcId, lx, lz, 0f);
+    }
+
+    /** Punkt postoju NPC z bazową wysokością piętra. */
+    public void npcSpotAtHeight(String npcId, float lx, float lz, float baseY) {
         if (current != null) {
-            current.spots.put(npcId, new Vector3(wx(lx, lz), 0f, wz(lx, lz)));
+            current.spots.put(npcId, new Vector3(wx(lx, lz), baseY, wz(lx, lz)));
         }
     }
 
     public void npcSpotNight(String npcId, float lx, float lz) {
+        npcSpotNightAtHeight(npcId, lx, lz, 0f);
+    }
+
+    public void npcSpotNightAtHeight(String npcId, float lx, float lz, float baseY) {
         if (current != null) {
-            current.night.put(npcId, new Vector3(wx(lx, lz), 0f, wz(lx, lz)));
+            current.night.put(npcId, new Vector3(wx(lx, lz), baseY, wz(lx, lz)));
         }
     }
 

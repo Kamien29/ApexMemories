@@ -22,6 +22,13 @@ public class CarState {
     public float tank = 50f;
     public float km = 187432f;
     public boolean engineOn;
+    /** Każde skrzydło i pokrywa mają niezależny stan. */
+    public boolean[] doorsOpen = new boolean[4];
+    public float[] doorCondition = {0.82f, 0.86f, 0.78f, 0.84f};
+    public boolean hoodOpen;
+    public boolean trunkOpen;
+    /** Drobne podzespoły silnika, mocowania i zużycie, osobno od ogólnego stanu ENGINE. */
+    public EngineAssemblyState assembly = new EngineAssemblyState();
     public float temp;
     /** Zatoczka przed klatką przy Królewskiej 1 — luka zostawiona w rzędzie zaparkowanych aut. */
     public float x = 46f;
@@ -35,6 +42,28 @@ public class CarState {
     public ArrayList<ItemStack> trunk = new ArrayList<ItemStack>();
     /** Części zlecone mechanikowi (naprawia je, gdy auto stoi w warsztacie). */
     public boolean[] repairQueue = new boolean[CarPart.values().length];
+
+    /** Migracja pól nowych mechanik dla starszych zapisów JSON. */
+    public void normalize() {
+        if (doorsOpen == null || doorsOpen.length != 4) {
+            boolean[] old = doorsOpen;
+            doorsOpen = new boolean[4];
+            if (old != null) System.arraycopy(old, 0, doorsOpen, 0, Math.min(old.length, doorsOpen.length));
+        }
+        if (doorCondition == null || doorCondition.length != 4) {
+            float[] old = doorCondition;
+            float[] defaults = {0.82f, 0.86f, 0.78f, 0.84f};
+            doorCondition = new float[4];
+            for (int i = 0; i < doorCondition.length; i++) {
+                doorCondition[i] = old != null && i < old.length ? old[i] : defaults[i];
+            }
+        }
+        for (int i = 0; i < doorCondition.length; i++) {
+            doorCondition[i] = Math.max(0f, Math.min(1f, doorCondition[i]));
+        }
+        if (assembly == null) assembly = new EngineAssemblyState();
+        assembly.normalize();
+    }
 
     /** Stan faktyczny części z uwzględnieniem ukrytych błędów. */
     public float eff(CarPart p) {

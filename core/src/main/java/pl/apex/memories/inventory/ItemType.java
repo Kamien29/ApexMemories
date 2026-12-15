@@ -55,6 +55,16 @@ public enum ItemType {
     EXHAUST("Tłumik", "Muffler", 5.0f, 12000, 0.70f, 0.18f, 0.22f, 0x606060, Cat.CAR, 0, "EXHAUST"),
     BODY_PANEL("Blacha i szpachla", "Sheet metal and filler", 4.0f, 7000, 0.60f, 0.04f, 0.40f, 0x8090A0, Cat.CAR, 0, "BODY"),
     TYRE("Opona", "Tyre", 8.0f, 11000, 0.60f, 0.60f, 0.20f, 0x1A1A1A, Cat.CAR, 0, "TYRES"),
+    // drobne części silnika do samodzielnego demontażu i montażu
+    AIR_FILTER("Filtr powietrza", "Air filter", 0.3f, 1600, 0.16f, 0.08f, 0.16f, 0x8A8A70, Cat.CAR, 0, "ENGINE_AIR_FILTER"),
+    SPARK_PLUGS("Świece zapłonowe (komplet)", "Spark plugs (set)", 0.4f, 2800, 0.18f, 0.08f, 0.14f, 0xB8B8C0, Cat.CAR, 0, "ENGINE_SPARK_PLUGS"),
+    CARBURETTOR("Gaźnik", "Carburettor", 1.8f, 12500, 0.26f, 0.18f, 0.22f, 0x9A9A90, Cat.CAR, 0, "ENGINE_CARBURETTOR"),
+    TIMING_BELT("Pasek rozrządu", "Timing belt", 0.5f, 4200, 0.24f, 0.04f, 0.24f, 0x28282A, Cat.CAR, 0, "ENGINE_TIMING_BELT"),
+    WATER_PUMP("Pompa wody", "Water pump", 1.4f, 7600, 0.22f, 0.18f, 0.20f, 0x8A8A8A, Cat.CAR, 0, "ENGINE_WATER_PUMP"),
+    RADIATOR("Chłodnica", "Radiator", 4.8f, 11500, 0.58f, 0.48f, 0.10f, 0x6A7A82, Cat.CAR, 0, "ENGINE_RADIATOR"),
+    ALTERNATOR("Alternator", "Alternator", 3.2f, 9800, 0.24f, 0.22f, 0.20f, 0x8A8A80, Cat.CAR, 0, "ENGINE_ALTERNATOR"),
+    STARTER_MOTOR("Rozrusznik", "Starter motor", 2.8f, 8900, 0.26f, 0.20f, 0.18f, 0x6A6A70, Cat.CAR, 0, "ENGINE_STARTER"),
+    OIL_FILTER("Filtr oleju", "Oil filter", 0.4f, 1200, 0.10f, 0.14f, 0.10f, 0xB0A040, Cat.CAR, 0, "ENGINE_OIL_FILTER"),
     // inne
     BAG("Torba z zakupami", "Shopping bag", 0.2f, 0, 0.30f, 0.30f, 0.18f, 0xE0E0E0, Cat.MISC, 0, null),
     GEAR_CRATE("Karton ze sprzętem", "Gear box", 12f, 0, 0.55f, 0.45f, 0.40f, 0xB08848, Cat.MISC, 0, null),

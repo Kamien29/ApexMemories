@@ -32,7 +32,10 @@ public final class InteriorAreas {
             ItemType.WOOD_GLUE, ItemType.SPRAY_PAINT, ItemType.WRENCH_SET, ItemType.CAR_JACK, ItemType.WIRE_CLAMPS, ItemType.DUCT_TAPE,
             ItemType.FEELER_GAUGE, ItemType.CALIPER};
     private static final ItemType[] AUTO = {ItemType.BRAKE_PADS, ItemType.COOLANT_KIT, ItemType.WIRING_KIT,
-            ItemType.BODY_PANEL, ItemType.ENGINE_OIL, ItemType.DUCT_TAPE};
+            ItemType.BODY_PANEL, ItemType.ENGINE_OIL, ItemType.DUCT_TAPE, ItemType.AIR_FILTER,
+            ItemType.SPARK_PLUGS, ItemType.CARBURETTOR, ItemType.TIMING_BELT, ItemType.WATER_PUMP,
+            ItemType.RADIATOR, ItemType.ALTERNATOR, ItemType.STARTER_MOTOR, ItemType.OIL_FILTER,
+            ItemType.FUEL_PUMP, ItemType.BATTERY};
 
     private InteriorAreas() {
     }
@@ -225,7 +228,7 @@ public final class InteriorAreas {
                 c -> {
                     Prop h = c.interaction.getHeld();
                     if (h != null && h.forSale) {
-                        c.shopping.addToBasket(c, h);
+                        c.shopping.placeOnCounter(c, h);
                     } else if (!c.shopping.isEmpty()) {
                         c.shopping.checkout(c, wxBag, yBag, wzBag);
                     }

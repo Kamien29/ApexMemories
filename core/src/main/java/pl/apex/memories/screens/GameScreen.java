@@ -206,8 +206,17 @@ public class GameScreen implements Screen {
             }
         });
         gearUpBtn = ui.btn("BIEG +", () -> ctx.carCtl.shiftUp());
-        gearDownBtn = ui.btn("BIEG -", () -> ctx.carCtl.shiftDown());
-        gearboxBtn = ui.btn(Lang.pick("SKRZYNIA", "GEARBOX"), () -> ctx.carCtl.autoGearbox = !ctx.carCtl.autoGearbox);
+        gearDownBtn = ui.btn("BIEG -", () -> {
+            if (ctx.carCtl.autoGearbox) {
+                if (!ctx.carCtl.toggleAutomaticDirection()) {
+                    ctx.toast(Lang.pick("Zatrzymaj samochód, aby zmienić D/R.", "Stop the car before switching D/R."));
+                }
+            } else {
+                ctx.carCtl.shiftDown();
+            }
+        });
+        gearboxBtn = ui.btn(Lang.pick("SKRZYNIA", "GEARBOX"), () ->
+                ctx.carCtl.setAutomatic(!ctx.carCtl.autoGearbox));
         handbrakeBtn = ui.btn(Lang.pick("RĘCZNY", "HANDBRAKE"), () -> {
         });
         gasBtn = ui.btn(Lang.pick("GAZ", "GAS"), () -> {
@@ -385,18 +394,32 @@ public class GameScreen implements Screen {
     private void updateButtons(boolean modal) {
         Prop held = ctx.interaction.getHeld();
         boolean walking = !modal && !ctx.driving;
-        basketBtn.setVisible(walking && held != null && held.forSale && ctx.shopping.hasBasket);
-        stowBtn.setVisible(walking && held != null && !held.isBag());
+        boolean heldSale = held != null && held.forSale;
+        basketBtn.setVisible(walking && heldSale && ctx.shopping.hasBasket);
+        stowBtn.setVisible(walking && held != null && (!heldSale || !ctx.shopping.hasBasket));
         dropBtn.setVisible(walking && held != null);
+        if (held != null) {
+            if (held.isBag()) {
+                stowBtn.setText(Lang.pick("ROZPAKUJ", "UNPACK"));
+            } else if (heldSale && !ctx.shopping.hasBasket) {
+                stowBtn.setText(Lang.pick("KRADNIJ", "STEAL"));
+            } else {
+                stowBtn.setText(Lang.pick("DO PLECAKA", "TO BACKPACK"));
+            }
+        }
         driveHud.setVisible(!modal && ctx.driving);
         // w aucie nie ma okrągłego przycisku akcji: zasłaniały go gaz i hamulec
         controls.setActionEnabled(!ctx.driving);
         if (ctx.driving) {
             engineBtn.setText(ctx.state.car.engineOn ? Lang.pick("ZGAŚ", "SWITCH OFF") : Lang.pick("ODPAL", "START"));
-            gearboxBtn.setText(ctx.carCtl.autoGearbox ? Lang.pick("SKRZYNIA: AUTO", "GEARBOX: AUTO")
+            gearboxBtn.setText(ctx.carCtl.autoGearbox
+                    ? Lang.pick("AUTOMAT: " + (ctx.carCtl.isReverseSelected() ? "R" : "D"), "AUTO: " + (ctx.carCtl.isReverseSelected() ? "R" : "D"))
                     : Lang.pick("SKRZYNIA: RĘCZNA", "GEARBOX: MANUAL"));
             gearUpBtn.setVisible(!ctx.carCtl.autoGearbox);
-            gearDownBtn.setVisible(!ctx.carCtl.autoGearbox);
+            gearDownBtn.setVisible(true);
+            gearDownBtn.setText(ctx.carCtl.autoGearbox
+                    ? (ctx.carCtl.isReverseSelected() ? "D" : "R")
+                    : "BIEG -");
         }
     }
 
@@ -477,9 +500,10 @@ public class GameScreen implements Screen {
         }
         modelBatch.end();
         if (post != null) {
-            tint.set(1f + 0.05f * day, 1f, 1f - 0.03f * day + 0.05f * rain, 1f);
+            float autumn = ctx.state.autumnTone();
+            tint.set(1f + 0.07f * day * autumn, 1f - 0.02f * autumn, 1f - 0.06f * day * autumn + 0.05f * rain, 1f);
             float bloom = ctx.quality == Quality.LOW ? 0f : (day > 0.4f ? 0.5f : 0.85f);
-            post.end(tint, bloom, 0.32f, 0.018f, rain, dt);
+            post.end(tint, bloom, 0.34f, 0.020f, rain, dt, ctx.state.autumnTone());
         }
     }
 

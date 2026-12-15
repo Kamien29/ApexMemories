@@ -13,8 +13,8 @@ import pl.apex.memories.world.Michalow;
 import pl.apex.memories.world.WorldArea;
 
 /**
- * Plan osiedla Michałów: ulice z nazwami, bloki, budynki, do których się wchodzi, ty i twój samochód.
- * Rysowany z tych samych danych, z których zbudowany jest świat, więc zgadza się co do metra.
+ * Pełny plan osiedla Michałów i dojazdu do centrum: ulice, alejki, bloki, punkty orientacyjne,
+ * budynki interaktywne, pozycja gracza i samochodu. Drogi i obrysy bloków współdzielą dane ze światem 3D.
  */
 public class MapPanel extends Panel {
     private static final float X_MIN = WorldArea.mapWest() - 10f;
@@ -44,36 +44,78 @@ public class MapPanel extends Panel {
             b.draw(ctx.ui.white, px(x - w / 2f), pz(z + d / 2f), w * sx(), d * sz());
         }
 
+        private void rotatedBox(Batch b, float x, float z, float w, float d, float yaw,
+                                float r, float g, float bl) {
+            float cx = px(x);
+            float cy = pz(z);
+            float sw = w * sx();
+            float sh = d * sz();
+            b.setColor(r, g, bl, 1f);
+            b.draw(ctx.ui.white, cx - sw / 2f, cy - sh / 2f,
+                    sw / 2f, sh / 2f, sw, sh, 1f, 1f, -yaw);
+        }
+
+        private void road(Batch b, Michalow.RoadSegment segment) {
+            float x1 = px(segment.x1);
+            float y1 = pz(segment.z1);
+            float x2 = px(segment.x2);
+            float y2 = pz(segment.z2);
+            float dx = x2 - x1;
+            float dy = y2 - y1;
+            float length = (float) Math.sqrt(dx * dx + dy * dy);
+            if (length < 0.01f) return;
+            float width = segment.width * sz();
+            if (segment.footway) {
+                b.setColor(0.82f, 0.77f, 0.66f, 1f);
+            } else if (segment.main) {
+                b.setColor(0.25f, 0.27f, 0.27f, 1f);
+            } else {
+                b.setColor(0.34f, 0.35f, 0.33f, 1f);
+            }
+            float cx = (x1 + x2) * 0.5f;
+            float cy = (y1 + y2) * 0.5f;
+            float angle = (float) Math.atan2(dy, dx) * com.badlogic.gdx.math.MathUtils.radiansToDegrees;
+            b.draw(ctx.ui.white, cx - length / 2f, cy - width / 2f,
+                    length / 2f, width / 2f, length, width, 1f, 1f, angle);
+        }
+
+        private void roadLabels(Batch b) {
+            ctx.ui.font.setColor(0.95f, 0.95f, 0.9f, 1f);
+            for (Michalow.RoadPath path : Michalow.ROAD_GRID) {
+                if (path.type == Michalow.RoadType.LOCAL || path.type == Michalow.RoadType.FOOTWAY) continue;
+                int middle = path.nodeCount() / 2;
+                ctx.ui.font.draw(b, path.name, px(path.x(middle)) + 3f, pz(path.z(middle)) + 4f);
+            }
+        }
+
         @Override
         public void draw(Batch b, float parentAlpha) {
             b.setColor(0.42f, 0.56f, 0.38f, 1f);
             b.draw(ctx.ui.white, getX(), getY(), getWidth(), getHeight());
 
-            // park
-            box(b, 450f, -165f, 140f, 80f, 0.32f, 0.52f, 0.30f);
-            b.setColor(0.30f, 0.45f, 0.58f, 1f);
-            b.draw(ctx.ui.white, px(457f), pz(-142f), 26f * sx(), 16f * sz());
+            // Park Michałów, zbiornik i pływalnia.
+            box(b, Michalow.PARK_X, Michalow.PARK_Z, 64f, 46f, 0.32f, 0.52f, 0.30f);
+            box(b, Michalow.PARK_X + 12f, Michalow.PARK_Z + 6f, 20f, 12f, 0.30f, 0.45f, 0.58f);
+            box(b, Michalow.POOL_X, Michalow.POOL_Z, 39f, 23f, 0.43f, 0.58f, 0.66f);
+            box(b, Michalow.TARGOWISKO_X, Michalow.TARGOWISKO_Z, 43f, 28f, 0.72f, 0.60f, 0.42f);
+            box(b, Michalow.MARKET_X, Michalow.MARKET_Z, 72f, 68f, 0.70f, 0.66f, 0.58f);
 
-            // ulice
-            for (Michalow.Street s : Michalow.STREETS) {
-                float shade = s.main ? 0.34f : 0.28f;
-                b.setColor(shade, shade, shade + 0.03f, 1f);
-                float from = Math.min(s.from, s.to);
-                float len = Math.abs(s.to - s.from);
-                if (s.horizontal) {
-                    b.draw(ctx.ui.white, px(from), pz(s.pos + s.width / 2f), len * sx(), s.width * sz());
-                } else {
-                    b.draw(ctx.ui.white, px(s.pos - s.width / 2f), pz(from + len), s.width * sx(), len * sz());
-                }
+            // Jedna sieć dróg i alejek, identyczna jak w świecie 3D i minimapie.
+            for (Michalow.RoadSegment segment : Michalow.ESTATE_ROADS) {
+                road(b, segment);
             }
-            // bloki
+            roadLabels(b);
+
+            // Bloki z zachowanym kątem ustawienia i rzeczywistym obrysem z modelu świata.
             for (Michalow.Block bl : Michalow.BLOCKS) {
-                box(b, bl.x, bl.z, bl.w, bl.d, 0.60f, 0.56f, 0.50f);
+                rotatedBox(b, bl.x, bl.z, bl.w, bl.d, bl.yawDeg,
+                        0.60f, 0.56f, 0.50f);
             }
-            // szkoły i kościół
-            box(b, 370f, 112f, 90f, 20f, 0.72f, 0.70f, 0.58f);
-            box(b, 240f, -196f, 84f, 20f, 0.72f, 0.70f, 0.58f);
-            box(b, 215f, -78f, 24f, 30f, 0.76f, 0.72f, 0.62f);
+
+            // Charakterystyczne budynki z Michałowa.
+            box(b, 236f, 70f, 60f, 18f, 0.72f, 0.70f, 0.58f);     // PSP nr 3
+            box(b, 180f, -121f, 60f, 18f, 0.72f, 0.70f, 0.58f);   // PSP nr 30
+            box(b, Michalow.KOSCIOL_X, Michalow.KOSCIOL_Z, 24f, 30f, 0.76f, 0.72f, 0.62f);
             // budynki, do których się wchodzi
             for (int i = 0; i < WorldArea.buildingCount(); i++) {
                 float[] bi = WorldArea.buildingInfo(i);
@@ -87,19 +129,6 @@ public class MapPanel extends Panel {
             dot(b, car.x, car.z, 0.95f, 0.25f, 0.2f);
             dot(b, ctx.focusX(), ctx.focusZ(), 1f, 0.95f, 0.25f);
 
-            // nazwy ulic
-            for (Michalow.Street s : Michalow.STREETS) {
-                if ("dojazdowa".equals(s.name)) {
-                    continue;
-                }
-                ctx.ui.font.setColor(0.95f, 0.95f, 0.9f, 1f);
-                float mid = (s.from + s.to) / 2f;
-                if (s.horizontal) {
-                    ctx.ui.font.draw(b, s.name, px(mid) - s.name.length() * 3.4f, pz(s.pos) + 6f);
-                } else {
-                    ctx.ui.font.draw(b, s.name, px(s.pos) - s.name.length() * 3.4f, pz(mid) + 6f);
-                }
-            }
             ctx.ui.font.setColor(Color.WHITE);
             b.setColor(Color.WHITE);
         }

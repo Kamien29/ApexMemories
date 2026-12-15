@@ -22,12 +22,26 @@ public class GameState {
     /** Dzień 0 = poniedziałek, 4 marca 2002. */
     public int day = 0;
     public int minute = 8 * 60 + 30;
+    /** Aktywny wyścig uliczny (stan zapisywany, żeby pauza nie kasowała zawodów). */
+    public boolean streetRaceActive;
+    public int streetRaceCheckpoint;
+    public float streetRaceElapsed;
+    public float streetRaceOpponentTime;
+    public boolean streetRaceHasStarted;
+    public int streetRaceWins;
+    public int streetRaceLosses;
     public long money = 35000;
     public float hunger = 70f;
     public float energy = 85f;
     public float health = 100f;
     public float mood = 60f;
     public int fame = 0;
+    /** Poziom zainteresowania policji kradzieżami gracza (0–1), zapisywany między sesjami. */
+    public float crimeSuspicion;
+    /** Łączna liczba udanych prób kradzieży. */
+    public int crimesCommitted;
+    /** Ile razy gracz został zatrzymany. */
+    public int arrests;
     public float[] skills = new float[Skill.values().length];
     public Inventory inventory = new Inventory(25f, 14);
     public Inventory storage = new Inventory(10000f, 300);
@@ -110,11 +124,21 @@ public class GameState {
     public String dateText(int d) {
         String[] pl = {"pon.", "wt.", "śr.", "czw.", "pt.", "sob.", "niedz."};
         String[] en = {"Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"};
-        Calendar c = new GregorianCalendar(2002, Calendar.SEPTEMBER, 2);
+        Calendar c = new GregorianCalendar(2002, Calendar.SEPTEMBER, 23);
         c.add(Calendar.DAY_OF_MONTH, d);
         String date = c.get(Calendar.DAY_OF_MONTH) + "." + (c.get(Calendar.MONTH) + 1) + ".2002";
         int wd = d % 7;
         return Lang.pick(pl[wd], en[wd]) + " " + date;
+    }
+
+    /** 0–1: jesienny grading obrazu; wiosna/lato są neutralniejsze. */
+    public float autumnTone() {
+        Calendar c = new GregorianCalendar(2002, Calendar.SEPTEMBER, 23);
+        c.add(Calendar.DAY_OF_MONTH, day);
+        int month = c.get(Calendar.MONTH);
+        if (month >= Calendar.SEPTEMBER && month <= Calendar.NOVEMBER) return 1f;
+        if (month == Calendar.DECEMBER || month == Calendar.MARCH) return 0.25f;
+        return 0.08f;
     }
 
     public void tickNeeds(int min) {

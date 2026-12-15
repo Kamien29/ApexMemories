@@ -160,6 +160,7 @@ public class GameContext {
             if (state.minute >= 1440) {
                 state.minute -= 1440;
                 state.day++;
+                state.crimeSuspicion = Math.max(0f, Math.min(1f, state.crimeSuspicion * 0.62f));
                 DailySystems.run(this);
             }
         }

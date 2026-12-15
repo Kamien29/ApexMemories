@@ -16,6 +16,7 @@ public class PlayerController {
     public static final float GRAVITY = 9.81f;
     public static final float LOOK_SENSITIVITY = 0.15f;
     private static final float EPS = 0.0005f;
+    private static final float MAX_STEP_HEIGHT = 0.23f;
 
     private CollisionWorld world;
     private final PerspectiveCamera camera;
@@ -115,15 +116,22 @@ public class PlayerController {
         }
         lastSin = sn;
 
-        position.x += move.x;
-        BoundingBox s = overlapping();
-        if (s != null) {
-            position.x = move.x > 0f ? s.min.x - RADIUS - EPS : s.max.x + RADIUS + EPS;
+        BoundingBox s;
+        // Nie rozwiązuj kolizji na osi, po której gracz się nie porusza:
+        // depenetracja w bok przy zerowym ruchu pozwalała obchodzić narożniki ścian.
+        if (Math.abs(move.x) > EPS) {
+            position.x += move.x;
+            s = overlapping();
+            if (s != null && !tryStepUp()) {
+                position.x = move.x > 0f ? s.min.x - RADIUS - EPS : s.max.x + RADIUS + EPS;
+            }
         }
-        position.z += move.z;
-        s = overlapping();
-        if (s != null) {
-            position.z = move.z > 0f ? s.min.z - RADIUS - EPS : s.max.z + RADIUS + EPS;
+        if (Math.abs(move.z) > EPS) {
+            position.z += move.z;
+            s = overlapping();
+            if (s != null && !tryStepUp()) {
+                position.z = move.z > 0f ? s.min.z - RADIUS - EPS : s.max.z + RADIUS + EPS;
+            }
         }
 
         velocityY -= GRAVITY * dt;
@@ -134,6 +142,57 @@ public class PlayerController {
             velocityY = 0f;
         }
         updateCamera();
+    }
+
+    /**
+     * Próbuje wejść na niski stopień. Szuka najwyższej przeszkody przecinającej obrys postaci,
+     * której górna krawędź jest w zasięgu kroku. Wysokie ściany nadal blokują ruch normalnie.
+     */
+    private boolean tryStepUp() {
+        com.badlogic.gdx.utils.Array<BoundingBox> solids = world.getSolids();
+        float bestTop = Float.POSITIVE_INFINITY;
+        float minY = position.y + EPS;
+        float maxY = position.y + MAX_STEP_HEIGHT;
+        for (int i = 0; i < solids.size; i++) {
+            BoundingBox obstacle = solids.get(i);
+            boolean horizontalOverlap = box.min.x < obstacle.max.x && box.max.x > obstacle.min.x
+                    && box.min.z < obstacle.max.z && box.max.z > obstacle.min.z;
+            if (!horizontalOverlap || obstacle.max.y <= minY || obstacle.max.y > maxY
+                    || obstacle.min.y >= position.y + HEIGHT) {
+                continue;
+            }
+            if (obstacle.max.y < bestTop) {
+                bestTop = obstacle.max.y;
+            }
+        }
+        if (bestTop == Float.POSITIVE_INFINITY) {
+            return false;
+        }
+        float oldY = position.y;
+        position.y = bestTop + EPS;
+        // Na schodach obrys postaci może jednocześnie zachodzić na następny stopień.
+        // Taki kolejny uskok jest dozwolony, ale wysoka ściana nadal ma zatrzymać ruch.
+        boolean blockedByTallObstacle = false;
+        float feet = position.y;
+        float head = position.y + HEIGHT;
+        for (int i = 0; i < solids.size; i++) {
+            BoundingBox obstacle = solids.get(i);
+            boolean horizontalOverlap = box.min.x < obstacle.max.x && box.max.x > obstacle.min.x
+                    && box.min.z < obstacle.max.z && box.max.z > obstacle.min.z;
+            boolean verticalOverlap = feet < obstacle.max.y && head > obstacle.min.y;
+            if (horizontalOverlap && verticalOverlap
+                    && obstacle.max.y - feet > MAX_STEP_HEIGHT + EPS) {
+                blockedByTallObstacle = true;
+                break;
+            }
+        }
+        if (!blockedByTallObstacle) {
+            velocityY = 0f;
+            return true;
+        }
+        position.y = oldY;
+        overlapping();
+        return false;
     }
 
     private BoundingBox overlapping() {

@@ -1,28 +1,123 @@
-# Apex: Wspomnienia — v12: przezroczyste szyby kabiny, testy i CI
+# Apex: Wspomnienia — v15: pełna siatka Michałowa i centrum Radomia
 
 Realistyczny symulator życia, muzyki i mechaniki. Radom, osiedle **Michałów**, rok **2002**.
-Mieszkasz z rodzicami na parterze bloku przy **Królewskiej 1**.
+Mieszkasz z rodzicami na parterze wieżowca przy **Królewskiej 1**.
 Java + LibGDX 1.12.1, Android Studio. Bez Unity i bez C#.
 
-> **Stan builda (14 grudnia 2026):** GitHub Actions zaliczył `:core:test` oraz
-> `:android:assembleDebug` na JDK 17, Gradle 8.2 i Android SDK 34. To potwierdza testy jednostkowe
-> i kompilację APK debug; obraz szyb w działającej grze warto jeszcze sprawdzić na emulatorze lub telefonie.
+> **Build Android:** GitHub Actions automatycznie wykonuje `:core:test`, `:android:assembleDebug`
+> i publikuje artefakt `ApexMemories-debug-apk` po każdym udanym pushu. Artefakty są przechowywane
+> przez 14 dni. Pełny test wizualny na emulatorze lub fizycznym telefonie nadal pozostaje do wykonania.
 >
 > **Rozpakuj do pustego folderu.** Z `core` zniknęły klasy z poprzednich wersji
 > (`HomeArea`, `StreetArea`, `AreaManager`, `Doors`) — rozpakowanie na stary folder je zostawi i kompilacja padnie.
 > Kopie leżą w `arquivo/`.
 >
-> **Mapa jest teraz z twojego planu.** Z OpenStreetMap, który położyłeś na mesie, wziąłem nazwy i układ ulic,
-> a ze zdjęcia z mapy to, że przy **Królewskiej 1 stoi wieżowiec**, a nie czteropiętrowy blok — i tak jest w grze.
-> Czego nie wziąłem: plan MPU z 2021 r. (`Plany_Radomia_2021_02.pdf`) to indeks planów zagospodarowania bez
-> warstwy tekstowej i bez nazw ulic w czytelnej skali — nie dało się z niego nic odczytać ponad to, co już
-> było na OSM. Zdjęcie lotnicze posłużyło za wzór dla rzędów bloków, parkingów i podwórek.
+> **Mapa v15.** Na podstawie dwóch zrzutów mapy od użytkownika i publicznego planu Michałowa powstał
+> jeden wektorowy graf ulic, dróg osiedlowych i alejek. Zawiera 37 nazwanych ścieżek i 223 odcinki,
+> połączone w jedną sieć, z dojazdem do centrum i Rynku. Ten sam graf zasila świat 3D, minimapę i mapę
+> pełnoekranową. Zobacz szczegółowy opis i źródła w [docs/mapa-michalow.md](docs/mapa-michalow.md).
 >
-> **Dwie rzeczy są świadomie nie 1:1** (opisane w `world/Michalow.java`): odległości są ściśnięte mniej więcej
-> dwukrotnie (świat ma ok. 700 × 525 m zamiast ok. 1,5 × 1 km), a siatka ulic jest obrócona do osi świata —
-> prawdziwe osiedle leży ukośnie. Sklepy są z 2002 r. (Społem, kiosk Ruchu, CPN), a nie te, które stoją tam
-> dziś na planie (Biedronka, Żabka, M Park).
+> **Uczciwe ograniczenie:** współrzędne są ręcznie zwektoryzowane i skompresowane, a nie zaimportowane z
+> surowego GIS/Overpass. Siatka dróg jest kompletna i spójna dla aktualnego obszaru gry, ale dokładne
+> georeferencje 1:1, każdy chodnik i wszystkie obrysy budynków wymagają jeszcze danych GIS oraz dalszego
+> porównania z archiwalnymi zdjęciami. Wieżowiec gracza pozostaje przy Królewskiej 1. Sklepy są osadzone
+> w 2002 r. (Społem, kiosk Ruchu, CPN), a nie odpowiadają dzisiejszym szyldom.
 
+
+## Co poprawione w v15
+
+**Cała siatka drogowa Michałowa i dojazd do centrum.** Stary, konkurencyjny układ prostych odcinków
+został usunięty. Jedynym źródłem danych jest teraz `Michalow.ROAD_GRID`: 37 polilinii i 223 odcinki,
+podzielone na arterie, ulice zbiorcze, drogi lokalne i ciągi piesze. Odtworzono główne osie:
+Warszawską, Piastowską, Królowej Jadwigi, Królewską, Władysława Łokietka, Jana III Sobieskiego,
+Stanisława Żółkiewskiego, Mieszka I, Jagiellońską i Józefowską. Dodano łuki i pętle podwórkowe,
+łączniki do parku, pływalni, targowiska i szkół oraz połączenie do centrum: Malczewskiego, Kilińskiego,
+Wałowa, 25 Czerwca, Reja, Rwańska i Rynek.
+
+**Wspólny rendering mapy.** Świat 3D, minimapa i pełnoekranowy `MapPanel` rysują tę samą geometrię.
+Drogi mają klasy nawierzchni, chodniki, pobocza i oznakowanie. Pełnoekranowa mapa pokazuje nazwy
+głównych ulic, obrócone bloki, park, pływalnię Delfin, targowisko, szkoły, kościół, Rynek, samochód
+i pozycję gracza. Usunięto starą siatkę prostokątnych ulic.
+
+**Testy spójności geometrii.** Testy sprawdzają komplet głównych nazw, jedną połączoną sieć ulic,
+zakres węzłów, brak dróg przecinających 40 obrysów bloków, parkingi poza budynkami i prawidłowe
+obroty bloków. Szczegóły oraz źródła: [docs/mapa-michalow.md](docs/mapa-michalow.md).
+
+## Co poprawione w v14
+
+**Jesień 2002.** Kampania zaczyna się 23 września 2002. Zmieniono barwy roślinności, trawę, kolory drzew,
+dodano animowane opadające liście i sezonowy grading GLSL w post-processingu. Efekty są zgodne z
+LibGDX/OpenGL ES, nie z Unity.
+
+**Michałów i centrum Radomia.** Poszerzono granice świata w kierunku centrum, dodano odcinki ulic
+prowadzące do stylizowanego Rynku, osobny plac, pierzeje kamienic i ratusz. Rynek ma punkt występów
+ulicznych i jest zaznaczony na minimapie.
+
+**Przebudowa podwórek według dwóch nowych zrzutów mapy.** Wnętrza kwartałów nie są już wyłącznie
+regularną siatką prostokątów. Dodano łamane odcinki dróg dojazdowych, skośnie ustawione długie bloki,
+odrębne trawniki, alejki piesze, żywopłoty oraz parkingi z oznaczonymi stanowiskami. Te same dane
+geometrii wykorzystuje minimapa. Testy sprawdzają rozpoznawanie punktów na wewnętrznych łukach dróg i
+obróconych obrysów budynków.
+
+**Pływalnia i targowisko Michałowa.** Dodano bryłę krytej pływalni MOSiR Delfin przy Piastowskiej 17,
+z przeszkleniami hali, niecką i sześcioma torami, oraz otwarte targowisko osiedlowe z kramami, daszkami,
+skrzynkami i oświetleniem. Oba miejsca mają osobne oznaczenia na minimapie. Pływalnia istniała już
+przed 2002 rokiem, więc pasuje do czasu akcji.
+
+Mapa nadal jest skompresowana i stylizowana: nie jest jeszcze pełnym importem GIS/OSM w skali 1:1 ani
+rekonstrukcją każdego budynku. Główne osie ulic zachowują uproszczone przebiegi, a nowe łuki
+odwzorowują przede wszystkim układ podwórek widoczny na przekazanych zrzutach. Wieżowiec gracza
+pozostaje przy Królewskiej 1.
+
+**Gitara na Rynku.** Występ uruchamia istniejący interaktywny gryf. Po zagraniu można rozliczyć
+30-minutowy koncert; datki zależą od umiejętności, stanu instrumentu, liczby strun i sławy. Wzrasta
+umiejętność, nastrój i reputacja, spada energia.
+
+**Piątkowe nocne wyścigi.** Ekipa zbiera się w piątek od 21:00 do północy przy linii startu na
+Żółkiewskiego. Jest wpisowe, trzy punkty kontrolne, limit czasu oraz nagroda. Czas gracza porównywany
+jest z losowanym wynikiem rywala. To obecnie wyścig na czas z benchmarkiem przeciwnika, nie pełna
+symulacja kilku aut AI jadących koło w koło.
+
+**Drzwi auta osobno.** Każde z czterech skrzydeł ma niezależny stan i zawias, a maska i bagażnik mają
+własne stany otwarcia. Interakcje są umieszczone przy konkretnym elemencie. Przed zajęciem fotela
+otwarte elementy zostają zamknięte.
+
+**Szyby i wnętrze z zewnątrz.** Przednia i tylna szyba zewnętrznego modelu zostały zastąpione cienkimi
+taf­lami, a w kabinie dodano widoczne fotele, kanapę i deskę. Zmniejszono krycie szkła i ograniczono
+nakładające się bryły. Weryfikacja końcowa wymaga testu z różnych kątów na telefonie, bo kolejność
+przezroczystych powierzchni zależy od sterownika GPU.
+
+**Mechanika silnika.** Pod maską można osobno odkręcać mocowania, zdejmować, wymieniać i dokręcać
+dziesięć grup części: filtr, świece, gaźnik, rozrząd, pompę wody, chłodnicę, alternator, rozrusznik,
+pompę paliwa i filtr oleju. Części są fizycznymi przedmiotami ze sklepu AUTO-CZĘŚCI. Brak lub luźne
+mocowanie krytycznego podzespołu blokuje rozruch, a stan montażu wpływa na moc. To fundament pod dalszą
+symulację, nie pełny system wszystkich śrub, przewodów, płynów i zależności jak w My Summer Car.
+
+## Co poprawione w v13
+
+**Jazda i skrzynia automatyczna.** Symulacja fizyki pracuje w podkrokach do 1/60 s, dzięki czemu spadki FPS
+mniej rozstrajają zachowanie auta. Automat ma konwerter momentu, nie gaśnie na światłach, sam zmienia biegi
+i ma osobny wybór D/R na postoju. Hamulec nie przełącza się już wstecznie w gaz. Skrzynia manualna zachowuje
+sprzęgło i ręczną zmianę biegów.
+
+**Sklep i plecak.** Produkty można włożyć do koszyka albo położyć bezpośrednio na ladzie. Po zapłacie
+powstaje fizyczna torba. Jej rozpakowanie jest atomowe: jeśli plecak nie mieści całego zakupu, nic nie
+znika z torby. Towaru sklepowego nie da się bezpłatnie schować do plecaka zwykłą akcją.
+
+**Kradzież i konsekwencje.** Próba wyniesienia sklepowego produktu bez koszyka ma bazową szansę wykrycia
+14%, rosnącą wraz z podejrzeniem do maksymalnie 62%. Udana kradzież trafia do ekwipunku. Przy wykryciu
+towar przepada, gracz odbywa tydzień kary w czasie gry, płaci grzywnę, a zapis pamięta liczbę prób i zatrzymań.
+Na tym etapie policja jest zdarzeniem systemowym, bez osobnego patrolującego radiowozu i wnętrza celi.
+
+**Królewska 1.** Dodano kolizje brakujących ścian klatki i mieszkania, poprawiono przesuwanie postaci przy
+narożnikach i dodano możliwość wchodzenia po niskich stopniach. Klatka prowadzi na dwa dostępne piętra
+z podstawowym wyposażeniem i czterema sąsiadami (Jadwiga, Marian, Teresa i Wacek), z którymi można rozmawiać.
+To rozbudowa klatki i kilku mieszkań, a nie pełne umeblowanie wszystkich jedenastu kondygnacji.
+
+**Testy regresyjne i automatyczna kompilacja.** Testy obejmują materiał szyb, stan auta, automat, plecak,
+kradzież, kolizje ścian i wspinanie po kolejnych stopniach. CI wykonuje `:core:test` i buduje
+`:android:assembleDebug`. Lokalnie: `gradle --no-daemon :core:test :android:assembleDebug`
+(JDK 17, Android SDK 34).
 
 ## Co poprawione w v12
 
@@ -51,7 +146,8 @@ Lokalnie: `gradle --no-daemon :core:test :android:assembleDebug` (JDK 17, Androi
 Obok: DO KOSZYKA, DO PLECAKA, ODŁÓŻ. Prawy górny róg: PLECAK, TEL, MAPA, DZIENNIK, MENU.
 
 **W samochodzie:** lewy kciuk — kierownica (lewo/prawo), po prawej duże pedały **GAZ** i **HAMULEC**,
-nad nimi ODPAL/ZGAŚ, BIEG +/−, SKRZYNIA (auto/ręczna) i RĘCZNY (hamulec ręczny, trzymasz). Okrągły przycisk — WYSIĄDŹ.
+nad nimi ODPAL/ZGAŚ, BIEG +/−, SKRZYNIA (auto/ręczna) i RĘCZNY (hamulec ręczny, trzymasz).
+W automacie przycisk **R/D** zmienia kierunek dopiero po zatrzymaniu. Okrągły przycisk — WYSIĄDŹ.
 Na tablicy prawdziwe zegary: obrotomierz, prędkościomierz, paliwo, temperatura, bieg i lampki kontrolne.
 
 **Gryf (trzymasz telefon jak gryf):** strony ekranu to gryf. Lewy kciuk dociska progi, prawy pasek szarpie struny.
